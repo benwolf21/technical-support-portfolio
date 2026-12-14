@@ -87,6 +87,64 @@ try {
   assert.equal(new Set([created.body.order.id, ...ids]).size, 3);
   ids.forEach(checkTickets);
   console.log('PASS   Identical baskets, different tokens. Two orders with separate tickets.');
+  // Only synthetic data. Undo every change before checking the next fault.
+  const diff = db.prepare(await readFile(new URL('../sql/routing-diff.sql',import.meta.url),'utf8'));
+  const [id, control] = ids;
+  const findings = key => diff.all(key).map(r=>[r.finding,r.item_id,r.section]);
+  const station = db.prepare(`SELECT t.id AS task, t.department_id, i.id AS item, i.product_id
+    FROM tasks t JOIN departments d ON d.id=t.department_id
+    JOIN task_items ti ON ti.task_id=t.id JOIN order_items i ON i.id=ti.item_id
+    WHERE t.order_id=? AND d.slug=?`);
+  const cake = station.get(id,'cakes'), tart = station.get(id,'tarts');
+  function simulate(change, {catalog=false}={}) {
+    db.exec('SAVEPOINT fixture');
+    try {
+      change();
+      if (!catalog) assert.deepEqual(findings(control),[]);
+    } finally {
+      db.exec('ROLLBACK TO fixture; RELEASE fixture');
+    }
+    assert.deepEqual(findings(id),[]);
+    assert.deepEqual(findings(control),[]);
+  }
+  const link = db.prepare('INSERT INTO task_items(task_id,item_id) VALUES (?,?)');
+  assert.deepEqual(findings(id),[]);
+  simulate(()=>{
+    db.prepare('DELETE FROM task_items WHERE task_id IN (?,?)').run(cake.task,tart.task);
+    link.run(cake.task,tart.item);
+    link.run(tart.task,cake.item);
+    checkTickets(id); // All three totals still look correct.
+    const issues = findings(id);
+    assert.equal(issues.length,4);
+    for(const [line,from,to] of [[cake,'cakes','tarts'],[tart,'tarts','cakes']]){
+      assert.deepEqual(issues.filter(row=>row[1]===line.item),[
+        ['missing',line.item,from],['unexpected',line.item,to]
+      ]);
+    }
+  });
+  simulate(()=>{
+    db.prepare("UPDATE tasks SET status='canceled' WHERE id=?").run(cake.task);
+    assert.deepEqual(findings(id),[['missing',cake.item,'cakes']]);
+  });
+  simulate(()=>{
+    link.run(tart.task,station.get(control,'cakes').item);
+    assert.deepEqual(findings(id),[['unexpected',station.get(control,'cakes').item,'tarts']]);
+  });
+  // Catalog edits affect both orders until the savepoint rolls back.
+  simulate(()=>{
+    db.prepare('INSERT INTO product_departments(product_id,department_id) VALUES (?,?)')
+      .run(cake.product_id,tart.department_id);
+    assert.deepEqual(findings(id),[['missing',cake.item,'tarts']]);
+    link.run(tart.task,cake.item);
+    assert.deepEqual(findings(id),[]);
+  },{catalog:true});
+  simulate(()=>{
+    db.prepare('DELETE FROM product_departments WHERE product_id=?').run(cake.product_id);
+    db.prepare('DELETE FROM task_items WHERE item_id=?').run(cake.item);
+    assert.deepEqual(findings(id),[['unmapped',cake.item,null]]);
+  },{catalog:true});
+  console.log('PASS   Multiple valid stations accepted. Missing catalog assignment detected.');
+  console.log('PASS   Equal-count swap, canceled ticket and foreign line detected. Control order unchanged.');
 } finally {
   server.closeAllConnections();
   await new Promise(done => server.close(done));
