@@ -21,10 +21,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: benwolf21/bakery-orders
-          ref: 0b7d74c927c973d51df26e9e605e95bf0518af07
+          ref: 1adaa984a364c9649f09ff67dacacceddac6ac85
           path: bakery-orders
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: node api/replay.mjs bakery-orders
+      - run: node api/cancel-review.mjs bakery-orders

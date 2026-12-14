@@ -13,6 +13,7 @@ These examples show how to answer both questions with a user walkthrough, a repr
 | Start with a question | Follow the evidence |
 | --- | --- |
 | Where is the birthday message? | [English and French reply, cause and verification](knowledge-base/cake-ticket.md) · [Issue](https://github.com/benwolf21/bakery-orders/issues/1) · [Fix](https://github.com/benwolf21/bakery-orders/pull/2) |
+| Why did Cancel mark an order paid? | [Bilingual reply and reproduction](troubleshooting/cancel-payment.md) · [Check the ledger with SQL](sql/cancel-review.sql) |
 | Did a retry create duplicate work? | [Run the HTTP exercise](api/replay.mjs) · [Inspect routing in SQL](sql/routing.sql) · [Interpret the result](troubleshooting/retries.md) |
 | Can a short export lose its last note? | [54 timing checks](https://github.com/benwolf21/technical-support-portfolio/tree/main/audio#can-a-short-export-lose-its-last-note) · [Troubleshoot an invalid sample in English and French](audio/invalid-sample.md) |
 | Why does a loop fall behind the click? | [English and French replies](audio/loop-drift.md) · [Simulate a clock mismatch](https://benwolf21.github.io/halo/#lab) · [Compare two WAV files locally](audio/timing.py) |
