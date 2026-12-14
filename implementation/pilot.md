@@ -3,6 +3,8 @@
 **Proposed rollout**<br>
 The existing counter workflow inspired this application. This plan uses fictional orders. No adoption or time savings are claimed.
 
+[Guide en français pour le responsable de service](pilote-fr.md)
+
 ## Where the data goes
 
 ```mermaid
@@ -57,6 +59,8 @@ python3 -B implementation/scorecard.py implementation/example.csv
 | --- | --- | --- | --- |
 | App | 1 of 3 | 21.5 seconds across 2 passes | 1 |
 | Paper | 3 of 3 | 38 seconds across 3 passes | 0 |
+
+The final line shows how many distinct participants attempted both methods. Two groups can have the same size but different members. For example, if A and B try paper and B and C try the app, the summary shows “Both methods 1/3”. Only B tried both. The medians still include all successful attempts per method. The count flags gaps, without excluding attempts or identifying anyone.
 
 **Pause the rollout.** The app’s median excludes the failed attempt, and one of the two successes needed help. The missing revision matters more than the time difference. Keep paper authoritative, compare the saved inscription with the kitchen ticket on the same test server, and repeat the handoff with a new message. Coach the queue navigation separately.
 

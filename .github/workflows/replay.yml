@@ -11,6 +11,7 @@ jobs:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s implementation -v
       - run: python3 -B implementation/scorecard.py implementation/example.csv
+      - run: python3 -B implementation/scorecard.py --fr implementation/example.csv
   exercise:
     runs-on: ubuntu-latest
     steps:

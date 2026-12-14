@@ -17,7 +17,7 @@ These examples show how to answer both questions with a user walkthrough, a repr
 | Can a short export lose its last note? | [54 timing checks](https://github.com/benwolf21/technical-support-portfolio/tree/main/audio#can-a-short-export-lose-its-last-note) · [Troubleshoot an invalid sample in English and French](audio/invalid-sample.md) |
 | Why does a loop fall behind the click? | [English and French replies](audio/loop-drift.md) · [Simulate a clock mismatch](https://benwolf21.github.io/halo/#lab) · [Compare two WAV files locally](audio/timing.py) |
 | Why won't a PDF open? | [Diagnose a misleading extension](troubleshooting/file-type.md) |
-| How would a shop pilot the app? | [Architecture, rollout, training and acceptance](implementation/pilot.md) · [Run a fictional pilot and assess the results](implementation/pilot.md#would-you-roll-out-a-faster-workflow-if-one-inscription-went-missing) |
+| How would a shop pilot the app? | [Architecture, rollout, training and acceptance](implementation/pilot.md) · [Run a fictional pilot and assess the results](implementation/pilot.md#would-you-roll-out-a-faster-workflow-if-one-inscription-went-missing) · [Guide en français](implementation/pilote-fr.md) |
 
 ## Run the retry exercise
 
