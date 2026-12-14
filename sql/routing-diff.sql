@@ -20,10 +20,22 @@ WITH target AS (
 ), unexpected AS (
   SELECT * FROM actual EXCEPT SELECT * FROM expected
 )
-SELECT 'missing' AS finding, item_id, section FROM missing
+SELECT 'missing' AS finding, item_id, section, NULL AS related_order_id FROM missing
 UNION ALL
-SELECT 'unexpected', item_id, section FROM unexpected
+SELECT 'unexpected', u.item_id, u.section, NULLIF(i.order_id, o.id)
+FROM unexpected u
+JOIN order_items i ON i.id = u.item_id
+CROSS JOIN target o
 UNION ALL
-SELECT 'unmapped', i.id, NULL FROM items i
+-- Start from the line owner too. Its own ticket can still look correct.
+SELECT 'on_other_order', i.id, d.slug, other.id
+FROM items i
+JOIN task_items ti ON ti.item_id = i.id
+JOIN tasks t ON t.id = ti.task_id AND t.status <> 'canceled'
+JOIN orders other ON other.id = t.order_id AND other.status = 'open'
+JOIN departments d ON d.id = t.department_id
+WHERE other.id <> (SELECT id FROM target)
+UNION ALL
+SELECT 'unmapped', i.id, NULL, NULL FROM items i
 WHERE NOT EXISTS (SELECT 1 FROM expected e WHERE e.item_id = i.id)
-ORDER BY item_id, finding, section;
+ORDER BY item_id, finding, section, related_order_id;

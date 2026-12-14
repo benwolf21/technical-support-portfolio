@@ -16,6 +16,7 @@ These examples show how to answer both questions with a user walkthrough, a repr
 | Why did Cancel mark an order paid? | [Bilingual reply and reproduction](troubleshooting/cancel-payment.md) · [Check the ledger with SQL](sql/cancel-review.sql) |
 | Did a retry create duplicate work? | [Triage four cases](https://benwolf21.github.io/counter/) · [Run the HTTP exercise](api/replay.mjs) · [Inspect routing in SQL](sql/routing.sql) · [Interpret the result](troubleshooting/retries.md) |
 | Can the right number of tickets hide a routing error? | [Reproduce a swap](troubleshooting/retries.md#when-the-totals-match) · [Compare individual items](sql/routing-diff.sql) |
+| Can a cake appear on a second order while the original ticket looks right? | [Trace the same line from both orders](troubleshooting/retries.md#one-cake-on-two-orders) |
 | Why won't a PDF open? | [Diagnose a misleading extension](troubleshooting/file-type.md) |
 | Did the app save time if everyone was slower? | [Inspect the repeated attempts and compare each person’s times](implementation/pilot.md#did-the-app-actually-save-time) |
 | How would a shop pilot the app? | [Make a rollout decision](https://benwolf21.github.io/pilot/) · [Architecture, rollout, training and acceptance](implementation/pilot.md) · [Run a fictional pilot and assess the results](implementation/pilot.md#would-you-roll-out-a-faster-workflow-if-one-inscription-went-missing) · [Guide en français](implementation/pilote-fr.md) |
