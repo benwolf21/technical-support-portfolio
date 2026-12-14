@@ -6,7 +6,7 @@ import wave
 import struct
 
 
-def verify_layout(source, rate, width, frames):
+def verify_layout(source, rate, width, frames, *, expected_bits=None):
     """Check fields wave ignores or rounds down when calculating frame count."""
     source.seek(0)
     _, size, _ = struct.unpack("<4sI4s", source.read(12))
@@ -19,7 +19,13 @@ def verify_layout(source, rate, width, frames):
         if kind == b"fmt ":
             if length < 16:
                 raise ValueError
-            byte_rate, alignment = struct.unpack("<8xIH2x", source.read(16))
+            format_id, byte_rate, alignment, bits = struct.unpack("<H6xIHH", source.read(16))
+            if expected_bits is not None:
+                if bits != expected_bits:
+                    raise ValueError
+                if format_id == 0xFFFE:  # WAVE_FORMAT_EXTENSIBLE
+                    if length < 40 or struct.unpack("<H", source.read(4)[2:])[0] != bits:
+                        raise ValueError
             if alignment != width or byte_rate != rate * width:
                 raise ValueError
         elif kind == b"data":

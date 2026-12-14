@@ -8,6 +8,12 @@
 
 A Rust port can give an engineer the right audio and the wrong information. The [earlier investigation](https://github.com/benwolf21/wolf-halo-rust/tree/0c51078#matches-the-original) found a loudness meter reading 0.26 dB low in the original C++ implementation. The Rust meter corrected its weighting filter. The meter has its own tone test because comparing output audio alone would miss that defect.
 
+## When both meters move but the bass is gone
+
+[Try the stereo case](https://benwolf21.github.io/halo/channel/) · [Essayer en français](https://benwolf21.github.io/halo/channel/#fr) · [Check the WAVs with Python](stereo.md)
+
+Two exports can produce the same mismatch count while sounding completely different. Compare the missing channel with a copy of the other side, then test which routing restores every sample.
+
 ## When matching samples play at the wrong speed
 
 [Investigate an exported loop that drifts](loop-drift.md) · [Run the interactive timing lab](https://benwolf21.github.io/halo/#lab)
