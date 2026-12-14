@@ -10,6 +10,8 @@ A Rust port can give an engineer the right audio and the wrong information. The 
 
 ## When matching samples play at the wrong speed
 
+[Investigate an exported loop that drifts](loop-drift.md) · [Run the interactive timing lab](https://benwolf21.github.io/halo/#lab)
+
 A QA experiment exposed a blind spot in the comparison script. Changing only the declared rate of temporary WAV files from 48 kHz to 44.1 kHz let all six cases pass. A player would take about 816 ms to play those 36,000 frames instead of 750 ms. The renderer itself produced the correct headers.
 
 The [updated check](check.py) inspects the container, sample rate, channel count and encoding before decoding the samples. The [regression tests](test_check.py) include a file whose values match exactly but whose sample rate is wrong. The check now stops with `sample_rate: expected 48000, got 44100`. The unchanged renders still pass.
