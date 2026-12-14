@@ -3,6 +3,14 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  scorecard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s implementation -v
+      - run: python3 -B implementation/scorecard.py implementation/example.csv
   exercise:
     runs-on: ubuntu-latest
     steps:

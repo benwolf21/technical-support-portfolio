@@ -44,3 +44,29 @@ Enter a cake with a short inscription, a fruit tart and five baguettes. Read the
 Run the same tasks using paper and the test app. Alternate which method goes first. Use anonymous participant codes on the [observation sheet](observations.csv). Record seconds to correct routing, missed items, duplicate orders and help requests. Report participant count, median times, failures and limitations separately.
 
 Stop on a lost order, an unintended duplicate, incorrect routing or a recovery failure. Keep the agreed paper register authoritative during the trial. Reconcile every open order by pickup time and number with a shift lead before returning to normal operations. Proceed only after the team confirms the workflow and resolves critical failures.
+
+## Would you roll out a faster workflow if one inscription went missing?
+
+**Fictional exercise.** Run the [sample sheet](example.csv) through the [scorecard](scorecard.py) from the repository root with Python 3. No packages or uploads are needed.
+
+```sh
+python3 -B implementation/scorecard.py implementation/example.csv
+```
+
+| Method | Correct without help | Median time on successful attempts | Missing items |
+| --- | --- | --- | --- |
+| App | 1 of 3 | 21.5 seconds across 2 passes | 1 |
+| Paper | 3 of 3 | 38 seconds across 3 passes | 0 |
+
+**Pause the rollout.** The app’s median excludes the failed attempt, and one of the two successes needed help. The missing revision matters more than the time difference. Keep paper authoritative, compare the saved inscription with the kitchen ticket on the same test server, and repeat the handoff with a new message. Coach the queue navigation separately.
+
+**Message au responsable**
+Gardons le registre papier pour le prochain service. Lors de l’exercice, une modification du message n’est pas arrivée en cuisine. Je vais vérifier avec le pâtissier où la modification s’est perdue. Nous referons ensuite le test sans aide avant d’élargir l’essai.
+
+### Recording rules
+
+- Use one copy of the [blank sheet](observations.csv) per task and trial round. Record one row per attempt, including failures. Reuse an anonymous code for repeat attempts. Keep names and order details out of the sheet.
+- Enter `paper` or `app`, the task name and elapsed seconds. Leave the duration blank if routing never finished. Use whole counts of zero or more for missing items, duplicates and prompts.
+- Mark `yes` only after a correct read-back with no missing or duplicate items. Use `no` for any failure. An assisted success counts toward the median but never toward independent completion.
+- Participant counts are distinct within each method. Attempts are counted separately. The report omits codes and notes. Do not commit completed sheets.
+- Compare like tasks and check that each participant tried both methods. The report cannot establish causation or confirm that every shift completed its reconciliation. A shift lead still owns the rollout decision.
