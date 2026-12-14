@@ -3,6 +3,7 @@ import argparse
 from collections import namedtuple
 import csv
 import math
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -64,8 +65,11 @@ def review_note(groups, french):
     return " ".join(notes)
 
 
-def summarize(stream, *, review=False, french=False):
-    table = csv.DictReader(stream, strict=True)
+def summarize(stream, *, review=False, french=False, decimal_comma=False):
+    table = csv.DictReader(stream, strict=True, delimiter=";" if decimal_comma else ",")
+    if not decimal_comma and table.fieldnames == [";".join(FIELDS)]:
+        raise ValueError("Pour ce fichier à points-virgules, ajouter --decimal-comma." if french else
+                         "Use --decimal-comma for this semicolon-separated sheet.")
     if table.fieldnames != FIELDS:
         raise ValueError("Utiliser les colonnes du fichier observations.csv" if french else
                          "Use the column headings from observations.csv")
@@ -90,6 +94,10 @@ def summarize(stream, *, review=False, french=False):
             if ok and (missed or duplicates):
                 raise ValueError
             raw = row["seconds_to_correct_routing"].strip()
+            if decimal_comma and raw:
+                if not re.fullmatch(r"[0-9]+(?:,[0-9]+)?", raw):
+                    raise ValueError
+                raw = raw.replace(",", ".")
             seconds = float(raw) if raw else None
             if (seconds is None and ok) or (seconds is not None and
                                             (seconds < 0 or not math.isfinite(seconds))):
@@ -138,10 +146,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sheet", type=Path)
     parser.add_argument("--fr", action="store_true", help="Afficher le bilan en français")
+    parser.add_argument("--decimal-comma", action="store_true",
+                        help="Read semicolon-separated columns and decimal commas in elapsed seconds")
     args = parser.parse_args()
     try:
         with args.sheet.open(encoding="utf-8-sig", newline="") as stream:
-            print(*summarize(stream, review=True, french=args.fr), sep="\n")
+            print(*summarize(stream, review=True, french=args.fr, decimal_comma=args.decimal_comma), sep="\n")
     except (csv.Error, UnicodeError, OSError):
         sys.exit("Lecture impossible. Vérifier le fichier CSV et son encodage UTF-8." if args.fr
                  else "Cannot read sheet. Check the CSV file and UTF-8 encoding.")

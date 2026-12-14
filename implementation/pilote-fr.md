@@ -15,17 +15,29 @@ Gardez le registre papier comme référence. Utilisez une commande fictive et de
 
 ## Saisir les observations
 
-Utilisez une feuille par tâche et par série d’essais. Enregistrez une ligne par tentative, même en cas d’échec. Conservez les en-têtes du modèle et exportez un CSV en UTF-8 avec la virgule comme séparateur de colonnes.
+Utilisez une feuille par tâche et par série d’essais. Enregistrez une ligne par tentative, même en cas d’échec. Conservez les en-têtes du modèle et exportez un CSV en UTF-8. Par défaut, les colonnes sont séparées par des virgules.
 
 | Colonne | Consigne |
 | --- | --- |
 | `participant_code` | Réutilisez le même code anonyme pour les deux méthodes. |
 | `method` | Saisissez `app` pour l’application ou `paper` pour le papier. |
 | `task` | Gardez un seul libellé par feuille, par exemple `inscription`. |
-| `seconds_to_correct_routing` | Durée en secondes avec un point décimal. Laissez la case vide si la transmission n’a jamais abouti. |
+| `seconds_to_correct_routing` | Durée en secondes avec un point décimal par défaut. Laissez la case vide si la transmission n’a jamais abouti. |
 | `missing_items`, `duplicates`, `help_requests` | Nombre d’articles manquants, de doublons et de demandes d’aide. Inscrivez zéro s’il n’y en a pas. |
 | `pass` | Saisissez `yes` si la relecture est correcte et la commande complète, sans doublon. Sinon, saisissez `no`. |
 | `anonymous_notes` | Commentaire facultatif. Ne saisissez aucun nom ni détail de commande réelle. |
+
+## Mon tableur affiche 24,5 secondes
+
+Si les colonnes sont séparées par des points-virgules et les décimales par des virgules, gardez le fichier tel quel. Évitez le remplacement global des virgules, qui modifierait aussi les commentaires. Depuis la racine du dépôt, essayez cet [exemple fictif](decimal-example.csv).
+
+```sh
+python3 implementation/scorecard.py --decimal-comma --fr implementation/decimal-example.csv
+```
+
+L’option `--decimal-comma` précise le format du fichier. Saisissez les nombres sans séparateur de milliers. L’option `--fr` choisit la langue du bilan.
+
+Deux personnes ont réussi sans aide avec les deux méthodes. Pour ces deux personnes, le gain médian est de 5,5 secondes. La troisième a manqué une correction. **Suspendez le déploiement** et vérifiez où le message s’est perdu.
 
 ## Lire le bilan
 
