@@ -67,6 +67,18 @@ The final line shows how many distinct participants attempted both methods. Two 
 **Message au responsable**
 Gardons le registre papier pour le prochain service. Lors de l’exercice, une modification du message n’est pas arrivée en cuisine. Je vais vérifier avec le pâtissier où la modification s’est perdue. Nous referons ensuite le test sans aide avant d’élargir l’essai.
 
+### My spreadsheet uses decimal commas
+
+If the export separates columns with semicolons and writes seconds as `24,5`, keep the original file. Run this [fictional example](decimal-example.csv) from the repository root.
+
+```sh
+python3 implementation/scorecard.py --decimal-comma implementation/decimal-example.csv
+```
+
+The app was faster by a median of 5.5 seconds among the two people who succeeded independently with both methods. The third person missed a revision. **Pause the rollout** and investigate the missing message.
+
+The input flag applies to the whole file. Use UTF-8, the template headers and ungrouped numbers. Keep commas inside notes intact. Add `--fr` to change the report language independently of the input format.
+
 ### Recording rules
 
 - Use one copy of the [blank sheet](observations.csv) per task and trial round. Record one row per attempt, including failures. Reuse an anonymous code for repeat attempts. Keep names and order details out of the sheet.

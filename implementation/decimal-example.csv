@@ -1,0 +1,7 @@
+participant_code;method;task;seconds_to_correct_routing;missing_items;duplicates;help_requests;pass;anonymous_notes
+P01;paper;révision;30,5;0;0;0;yes;
+P01;app;révision;24,5;0;0;0;yes;"Relu, confirmé; sans aide"
+P02;paper;révision;34;0;0;0;yes;
+P02;app;révision;29;0;0;0;yes;
+P03;paper;révision;39;0;0;0;yes;
+P03;app;révision;;1;0;0;no;Correction manquante
