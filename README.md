@@ -12,6 +12,7 @@ These examples show how to answer both questions with a user walkthrough, a repr
 
 | Start with a question | Follow the evidence |
 | --- | --- |
+| Can a ticket go to the wrong recipient even when the export count matches? | [Try the import](https://benwolf21.github.io/imports/) · [Investigate a swap and update the customer](implementation/ticket-import.md) · [Review the SQL](sql/recipient-review.sql) |
 | Where is the birthday message? | [English and French reply, cause and verification](knowledge-base/cake-ticket.md) · [Issue](https://github.com/benwolf21/bakery-orders/issues/1) · [Fix](https://github.com/benwolf21/bakery-orders/pull/2) |
 | Why did Cancel mark an order paid? | [Bilingual reply and reproduction](troubleshooting/cancel-payment.md) · [Check the ledger with SQL](sql/cancel-review.sql) |
 | Did a retry create duplicate work? | [Triage four cases](https://benwolf21.github.io/counter/) · [Run the HTTP exercise](api/replay.mjs) · [Inspect routing in SQL](sql/routing.sql) · [Interpret the result](troubleshooting/retries.md) |
