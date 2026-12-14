@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: benwolf21/wolf-halo-rust
-          ref: 0c51078da95698cafe58b3f5b7eb704c1dd38e18
+          ref: 666fd99ea4f82f88b97f76f53dda4a14a97a4296
           path: wolf-halo-rust
           persist-credentials: false
       - name: Build the pinned renderer
@@ -33,3 +33,5 @@ jobs:
         run: cargo build --locked --release -p halo-render
       - name: Compare the six outputs with their C++ reference files
         run: python3 audio/check.py wolf-halo-rust
+      - name: Verify the first and last frames of 54 compensated exports
+        run: python3 audio/edges.py wolf-halo-rust
