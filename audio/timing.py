@@ -6,8 +6,33 @@ import wave
 import struct
 
 
+def verify_layout(source, rate, width, frames):
+    """Check fields wave ignores or rounds down when calculating frame count."""
+    source.seek(0)
+    _, size, _ = struct.unpack("<4sI4s", source.read(12))
+    end = 8 + size
+    while source.tell() + 8 <= end:
+        kind, length = struct.unpack("<4sI", source.read(8))
+        start = source.tell()
+        if start + length > end:
+            raise ValueError
+        if kind == b"fmt ":
+            if length < 16:
+                raise ValueError
+            byte_rate, alignment = struct.unpack("<8xIH2x", source.read(16))
+            if alignment != width or byte_rate != rate * width:
+                raise ValueError
+        elif kind == b"data":
+            if length != frames * width:
+                raise ValueError
+            return
+        # RIFF chunks start on even byte boundaries. Padding is outside length.
+        source.seek(start + length + length % 2)
+    raise ValueError
+
+
 def measure(path):
-    with wave.open(str(path), "rb") as audio:
+    with open(path, "rb") as source, wave.open(source, "rb") as audio:
         rate, frames = audio.getframerate(), audio.getnframes()
         channels = audio.getnchannels()
         width = channels * audio.getsampwidth()
@@ -20,8 +45,7 @@ def measure(path):
             if len(audio.readframes(count)) != count * width:
                 raise ValueError
             remaining -= count
-        if audio.readframes(1):
-            raise ValueError
+        verify_layout(source, rate, width, frames)
         return dict(rate_hz=rate, frames=frames, channels=channels)
 
 
@@ -38,7 +62,10 @@ def diagnose(a, b):
         result = "different_frame_count"
     else:
         result = "different_rates_and_frame_counts"
-    return {"A": a, "B": b, "B_minus_A_ms": round(float(delta * 1000), 3),
+    milliseconds = float(delta * 1000)
+    # Preserve the direction of differences smaller than the display precision.
+    shown = round(milliseconds, 3) or milliseconds
+    return {"A": a, "B": b, "B_minus_A_ms": shown,
             "timing": result}
 
 
