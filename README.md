@@ -1,8 +1,10 @@
-# Technical support & implementation
+# Bilingual support, onboarding and software QA
 
 **Ben Abrahami**　/　[LinkedIn](https://www.linkedin.com/in/benjamin-abrahami/)　/　[GitHub](https://github.com/benwolf21)
 
 [![Order replay](https://github.com/benwolf21/technical-support-portfolio/actions/workflows/replay.yml/badge.svg)](https://github.com/benwolf21/technical-support-portfolio/actions/workflows/replay.yml)
+
+[Audio QA report](audio/) · [Interactive limiter demo](https://benwolf21.github.io/halo/) · [Bakery QA report](qa.md) · [Onboarding and handoff](implementation/handoff.md)
 
 A baker opens the Cakes screen and sees the product catalog. Has the order disappeared? A counter employee retries an order after losing the connection. Should the kitchen make two cakes?
 
