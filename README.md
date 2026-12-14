@@ -4,7 +4,7 @@
 
 [![Order replay](https://github.com/benwolf21/technical-support-portfolio/actions/workflows/replay.yml/badge.svg)](https://github.com/benwolf21/technical-support-portfolio/actions/workflows/replay.yml)
 
-[Audio QA report](audio/) · [Interactive limiter demo](https://benwolf21.github.io/halo/) · [Bakery QA report](qa.md) · [Onboarding and handoff](implementation/handoff.md)
+[QA report](qa.md) · [Onboarding and handoff](implementation/handoff.md) · [SQL routing check](sql/routing-diff.sql) · [Support desk](https://benwolf21.github.io/counter/)
 
 A baker opens the Cakes screen and sees the product catalog. Has the order disappeared? A counter employee retries an order after losing the connection. Should the kitchen make two cakes?
 
@@ -15,9 +15,7 @@ These examples show how to answer both questions with a user walkthrough, a repr
 | Where is the birthday message? | [English and French reply, cause and verification](knowledge-base/cake-ticket.md) · [Issue](https://github.com/benwolf21/bakery-orders/issues/1) · [Fix](https://github.com/benwolf21/bakery-orders/pull/2) |
 | Why did Cancel mark an order paid? | [Bilingual reply and reproduction](troubleshooting/cancel-payment.md) · [Check the ledger with SQL](sql/cancel-review.sql) |
 | Did a retry create duplicate work? | [Triage three orders](https://benwolf21.github.io/counter/) · [Run the HTTP exercise](api/replay.mjs) · [Inspect routing in SQL](sql/routing.sql) · [Interpret the result](troubleshooting/retries.md) |
-| Both meters move. Is the bass back? | [Try three repairs](https://benwolf21.github.io/halo/channel/) · [Test en français](https://benwolf21.github.io/halo/channel/#fr) · [Verify the exported WAVs independently](audio/stereo.md) |
-| Can a short export lose its last note? | [54 timing checks](https://github.com/benwolf21/technical-support-portfolio/tree/main/audio#can-a-short-export-lose-its-last-note) · [Troubleshoot an invalid sample in English and French](audio/invalid-sample.md) |
-| Why does a loop fall behind the click? | [English and French replies](audio/loop-drift.md) · [Simulate a clock mismatch](https://benwolf21.github.io/halo/#lab) · [Compare two WAV files locally](audio/timing.py) |
+| Can the right number of tickets hide a routing error? | [Reproduce a swap](troubleshooting/retries.md#when-the-totals-match) · [Compare individual items](sql/routing-diff.sql) |
 | Why won't a PDF open? | [Diagnose a misleading extension](troubleshooting/file-type.md) |
 | How would a shop pilot the app? | [Make a rollout decision](https://benwolf21.github.io/pilot/) · [Architecture, rollout, training and acceptance](implementation/pilot.md) · [Run a fictional pilot and assess the results](implementation/pilot.md#would-you-roll-out-a-faster-workflow-if-one-inscription-went-missing) · [Guide en français](implementation/pilote-fr.md) |
 
