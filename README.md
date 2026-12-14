@@ -17,6 +17,7 @@ These examples show how to answer both questions with a user walkthrough, a repr
 | Did a retry create duplicate work? | [Triage three orders](https://benwolf21.github.io/counter/) · [Run the HTTP exercise](api/replay.mjs) · [Inspect routing in SQL](sql/routing.sql) · [Interpret the result](troubleshooting/retries.md) |
 | Can the right number of tickets hide a routing error? | [Reproduce a swap](troubleshooting/retries.md#when-the-totals-match) · [Compare individual items](sql/routing-diff.sql) |
 | Why won't a PDF open? | [Diagnose a misleading extension](troubleshooting/file-type.md) |
+| Did the app save time if everyone was slower? | [Inspect the repeated attempts and compare each person’s times](implementation/pilot.md#did-the-app-actually-save-time) |
 | How would a shop pilot the app? | [Make a rollout decision](https://benwolf21.github.io/pilot/) · [Architecture, rollout, training and acceptance](implementation/pilot.md) · [Run a fictional pilot and assess the results](implementation/pilot.md#would-you-roll-out-a-faster-workflow-if-one-inscription-went-missing) · [Guide en français](implementation/pilote-fr.md) |
 
 ## Can the totals be right when the tickets are wrong?

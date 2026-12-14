@@ -1,0 +1,9 @@
+participant_code,method,task,seconds_to_correct_routing,missing_items,duplicates,help_requests,pass,anonymous_notes
+A,paper,lookup,4,0,0,0,yes,
+A,app,lookup,5,0,0,0,yes,
+A,app,lookup,6,0,0,0,yes,
+A,app,lookup,5,0,0,0,yes,
+B,paper,lookup,15,0,0,0,yes,
+B,app,lookup,18,0,0,0,yes,
+C,paper,lookup,27,0,0,0,yes,
+C,app,lookup,30,0,0,0,yes,

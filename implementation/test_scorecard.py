@@ -74,3 +74,44 @@ class ScorecardTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ligne 2") as caught:
             summarize(io.StringIO(rows), french=True)
         self.assertNotIn("sensitive", str(caught.exception))
+
+    def test_repeats_can_reverse_the_apparent_speed_advantage(self):
+        with Path(__file__).with_name("repeat-example.csv").open() as source:
+            app, paper, paired, advice = summarize(source, review=True)
+        self.assertIn("median 6 s", app)
+        self.assertIn("median 15 s", paper)
+        self.assertIn("3/3", paired)
+        self.assertIn("+3 s", paired)
+        self.assertIn("shift lead", advice)
+
+    def test_assisted_and_failed_attempts_do_not_form_independent_pairs(self):
+        with Path(__file__).with_name("example.csv").open() as source:
+            report = summarize(source, review=True)
+        self.assertIn("1/3", report[-2])
+        self.assertIn("too few", report[-2])
+        self.assertIn("Both methods 3/3", report[-1])
+        self.assertIn("Pause", report[-1])
+
+    def test_unequal_attempt_counts_use_each_person_once(self):
+        rows = [
+            "guest1,app,x,12,0,0,0,yes,private",
+            "guest1,app,x,16,0,0,0,yes,",
+            "guest1,paper,x,20,0,0,0,yes,",
+            "guest2,app,x,20,0,0,0,yes,",
+            "guest2,paper,x,21,0,0,0,yes,",
+            "guest2,app,x,1,0,0,1,yes,",
+            "guest2,app,x,2,1,0,0,no,",
+            "guest3,paper,x,100,0,0,0,yes,",
+        ]
+        for order in [rows, rows[::-1]]:
+            result = summarize(io.StringIO(HEADER + "\n".join(order)), review=True, french=True)
+            self.assertIn("2/3", result[-2])
+            self.assertIn("-3,5 s", result[-2])
+            self.assertIn("Suspendre", result[-1])
+            self.assertNotIn("guest", str(result))
+            self.assertNotIn("private", str(result))
+
+    def test_no_comparison_with_only_one_method(self):
+        report = summarize(io.StringIO(HEADER + "A,app,x,15,0,0,0,yes,\n"), review=True)
+        self.assertIn("0/1", report[-2])
+        self.assertIn("too few", report[-2])

@@ -42,3 +42,9 @@ Dans cet exemple, les trois personnes ont essayé les deux méthodes. Sur papier
 **Décision proposée — maintenir le papier.** La médiane de 21,5 secondes pour l’application ne porte que sur deux réussites, dont une assistée. La médiane sur papier est de 38 secondes pour trois réussites. Le gain de temps apparent ne suffit pas à justifier un changement de méthode. Vérifiez la transmission de la correction, reprenez la recherche du bon avec l’équipe, puis refaites l’essai.
 
 Si le bilan affiche « Deux méthodes 1/3 », une seule personne sur trois a essayé les deux méthodes. Complétez les essais avant de comparer les groupes. Les médianes comprennent toujours toutes les tentatives réussies de chaque méthode. Le responsable doit encore vérifier chaque commande avant d’autoriser une extension de l’essai.
+
+## Les essais répétés peuvent fausser la comparaison
+
+Lancez `python3 implementation/scorecard.py --fr implementation/repeat-example.csv` à la racine du dépôt. Dans cet [exemple fictif](repeat-example.csv), la personne la plus rapide a fait trois essais avec l’application. La médiane des essais est de 6 secondes avec l’application et de 15 secondes sur papier. Pourtant, chaque personne a mis plus de temps avec l’application.
+
+Pour chaque personne ayant réussi sans aide avec les deux méthodes, le bilan calcule la différence entre les deux durées médianes. Les écarts sont de +1, +3 et +3 secondes. La médiane de **+3 secondes** indique que la tâche prend plus de temps avec l’application. Le dénominateur inclut toutes les personnes ayant participé. En dessous de deux personnes admissibles, le bilan masque l’écart. Les échecs et les demandes d’aide restent pris en compte dans la recommandation.
