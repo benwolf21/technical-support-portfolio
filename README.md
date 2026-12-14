@@ -21,6 +21,12 @@ These examples show how to answer both questions with a user walkthrough, a repr
 | Why won't a PDF open? | [Diagnose a misleading extension](troubleshooting/file-type.md) |
 | How would a shop pilot the app? | [Make a rollout decision](https://benwolf21.github.io/pilot/) · [Architecture, rollout, training and acceptance](implementation/pilot.md) · [Run a fictional pilot and assess the results](implementation/pilot.md#would-you-roll-out-a-faster-workflow-if-one-inscription-went-missing) · [Guide en français](implementation/pilote-fr.md) |
 
+## Can the totals be right when the tickets are wrong?
+
+Yes. Swap a cake and a tart between stations and each still sees one piece. The retry exercise reproduces this with a deliberate swap in memory. The original count check passes. The [line-by-line SQL comparison](sql/routing-diff.sql) catches both missing assignments and both unexpected ones.
+
+[Read the investigation steps](troubleshooting/retries.md#when-the-totals-match) or run the exercise below.
+
 ## Run the retry exercise
 
 Use Node.js 22.13 or newer. The script starts a temporary server on loopback, uses SQLite in memory and closes both on exit. It needs no real accounts, orders, payment details or third-party packages.

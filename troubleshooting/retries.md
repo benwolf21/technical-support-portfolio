@@ -23,3 +23,20 @@ The exercise sends both requests without waiting for the first response. It chec
 **Réponse au comptoir**
 
 Avant de ressaisir la commande, vérifiez avec la cuisine la date de retrait et le numéro de commande. Une seule commande peut générer trois bons de préparation. Si vous voyez deux numéros distincts, demandez au responsable de vérifier les deux commandes avant d’en annuler une. Deux commandes peuvent avoir le même montant.
+
+## When the totals match
+
+A cake and a tart can trade places without changing the total for either station. Ask the shift lead to confirm the **items** on both tickets before anyone re-enters the order.
+
+1. Use [the summary](../sql/routing.sql) to confirm the internal order ID and open status. A missing or closed order also returns zero rows in the next check.
+2. Bind that same ID to [the routing comparison](../sql/routing-diff.sql). It compares each order line’s active catalog destinations with its assignments on non-canceled tickets for this order.
+3. Read findings together. The exercise deliberately swaps two assignments in an in-memory database. Here are the four resulting findings with item IDs replaced by product names.
+
+| Line | Missing from | Unexpectedly on |
+| --- | --- | --- |
+| Cake | Cakes | Tarts |
+| Tart | Tarts | Cakes |
+
+A product can legitimately go to several stations. An `unmapped` line has no active destination in the current catalog. An unexpected item may even belong to another order. Escalate with the internal order ID, line IDs and affected stations. Leave customer details out of the report.
+
+**Limit of the check** — The catalog may have changed since submission. Confirm the original routing rules with the lead before calling a difference a defect. A clean comparison only establishes that the assignments match today’s configuration. It cannot prove that a printer delivered a ticket or that staff saw it.
