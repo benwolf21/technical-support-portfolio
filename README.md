@@ -28,6 +28,6 @@ cd technical-support-portfolio
 node api/replay.mjs
 ```
 
-The script submits one cake, one tart and five baguettes twice with the same request token. Expect one order, three tickets and seven pieces. It checks that the order stays open while any ticket is unfinished, then records pickup. The [workflow](.github/workflows/replay.yml) pins the tested server version.
+The script submits one cake, one tart and five baguettes twice with the same request token. Expect one order, three tickets and seven pieces. It checks that the order stays open while any ticket is unfinished, then records pickup. It also sends overlapping requests from two counter sessions. A shared token should produce one order, while distinct tokens should preserve both orders even with identical baskets. The [workflow](.github/workflows/replay.yml) pins the tested server version.
 
 [Try the browser demo](https://benwolf21.github.io/bakery-orders/) · [Explore the bakery source](https://github.com/benwolf21/bakery-orders)

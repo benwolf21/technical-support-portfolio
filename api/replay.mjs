@@ -19,6 +19,10 @@ async function call(path, cookie, data, expected = 200) {
     headers: {'content-type':'application/json', 'x-bakery':'1', cookie},
     body: JSON.stringify(data)
   });
+  if (Array.isArray(expected)) {
+    assert.ok(expected.includes(response.status), path + ' returned ' + response.status);
+    return {status:response.status, body:await response.json()};
+  }
   assert.equal(response.status, expected, path);
   return path === 'login' ? response.headers.get('set-cookie').split(';')[0] : response.json();
 }
@@ -52,6 +56,37 @@ try {
   const result = await call('orders/'+order.id+'/collect',staff,{});
   assert.equal(result.order.status,'collected');
   console.log('PASS   One retry, one order, three tickets. Ready after all three. Pickup recorded.');
+
+  // Start both requests before awaiting either response. Arrival order is unspecified.
+  const second = await login('counter2');
+  const submit = (cookie, client_token) =>
+    call('orders', cookie, {...draft, client_token}, [200, 201]);
+  const pair = async (left, right) => {
+    const replies = await Promise.all([submit(staff, left), submit(second, right)]);
+    return replies.sort((a,b) => a.status - b.status);
+  };
+  const checkTickets = id => assert.deepEqual(
+    query.all(id).map(r => [r.section,r.lines,r.pieces,r.order_state]),
+    [['bread',1,5,'open'],['cakes',1,1,'open'],['tarts',1,1,'open']]
+  );
+  const count = () => db.prepare('SELECT COUNT(*) AS n FROM orders').get().n;
+  const before = count();
+  const [repeat, created] = await pair('shared-2', 'shared-2');
+  assert.deepEqual([repeat.status, created.status], [200,201]);
+  assert.equal(repeat.body.duplicate, true);
+  assert.equal(created.body.duplicate, false);
+  assert.equal(repeat.body.order.id, created.body.order.id);
+  assert.equal(count(), before + 1);
+  checkTickets(created.body.order.id);
+  console.log('PASS   Two sessions, same token. One new order and one set of tickets.');
+
+  const distinct = await pair('left-3', 'right-4');
+  assert.deepEqual(distinct.map(r => r.status), [201,201]);
+  assert.equal(count(), before + 3);
+  const ids = distinct.map(r => r.body.order.id);
+  assert.equal(new Set([created.body.order.id, ...ids]).size, 3);
+  ids.forEach(checkTickets);
+  console.log('PASS   Identical baskets, different tokens. Two orders with separate tickets.');
 } finally {
   server.closeAllConnections();
   await new Promise(done => server.close(done));
