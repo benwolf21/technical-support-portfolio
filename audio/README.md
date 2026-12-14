@@ -8,6 +8,12 @@
 
 A Rust port can give an engineer the right audio and the wrong information. The [earlier investigation](https://github.com/benwolf21/wolf-halo-rust/tree/0c51078#matches-the-original) found a loudness meter reading 0.26 dB low in the original C++ implementation. The Rust meter corrected its weighting filter. The meter has its own tone test because comparing output audio alone would miss that defect.
 
+## When matching samples play at the wrong speed
+
+A QA experiment exposed a blind spot in the comparison script. Changing only the declared rate of temporary WAV files from 48 kHz to 44.1 kHz let all six cases pass. A player would take about 816 ms to play those 36,000 frames instead of 750 ms. The renderer itself produced the correct headers.
+
+The [updated check](check.py) inspects the container, sample rate, channel count and encoding before decoding the samples. The [regression tests](test_check.py) include a file whose values match exactly but whose sample rate is wrong. The check now stops with `sample_rate: expected 48000, got 44100`. The unchanged renders still pass.
+
 ## Test evidence
 
 The December 14, 2026 check used the existing local release binary of Wolf Halo in a checkout at [0c51078](https://github.com/benwolf21/wolf-halo-rust/tree/0c51078). It exercised file input, argument handling, processing and file output. Each case used 36,000 stereo frames from the same 48 kHz stress signal, including an abrupt spike. Raw mode keeps latency aligned with the C++ reference.
@@ -25,9 +31,10 @@ The [existing regression thresholds](https://github.com/benwolf21/wolf-halo-rust
 
 ## Repeat the test
 
-Use Python 3, FFmpeg and a Rust toolchain. From this repository’s root, run the following in a fresh checkout.
+Use Python 3, FFmpeg with FFprobe and a Rust toolchain. From this repository’s root, run the following in a fresh checkout. The first command tests the checker itself without needing Rust or a second repository.
 
 ```sh
+python3 -B -m unittest discover -s audio -v
 git clone https://github.com/benwolf21/wolf-halo-rust.git ../wolf-halo-rust
 git -C ../wolf-halo-rust checkout 0c51078
 (cd ../wolf-halo-rust && cargo build --release --locked -p halo-render)
