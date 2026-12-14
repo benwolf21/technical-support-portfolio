@@ -13,6 +13,31 @@ FIELDS = ("participant_code,method,task,seconds_to_correct_routing,missing_items
           "duplicates,help_requests,pass,anonymous_notes").split(",")
 
 
+def paired_timing(groups, french):
+    """Weight participants equally, even if one person repeats a task."""
+    times = {"app": {}, "paper": {}}
+    people = set()
+    for method, attempts in groups.items():
+        for attempt in attempts:
+            people.add(attempt.person)
+            if attempt.passed and not attempt.prompts:
+                times[method].setdefault(attempt.person, []).append(attempt.seconds)
+
+    app, paper = times["app"], times["paper"]
+    paired = app.keys() & paper.keys()
+    count = f"{len(paired)}/{len(people)}"
+    label = "Réussite sans aide avec les deux méthodes" if french else "Independent success on both methods"
+    if len(paired) < 2:
+        reason = "trop peu de personnes pour comparer" if french else "too few people to compare"
+        return f"{label} {count} | {reason}"
+
+    differences = [statistics.median(app[p]) - statistics.median(paper[p]) for p in paired]
+    delta = f"{statistics.median(differences):+g}"
+    if french:
+        return f"{label} {count} | écart médian (application − papier) {delta.replace('.', ',')} s"
+    return f"{label} {count} | median difference (app − paper) {delta} s"
+
+
 def review_note(groups, french):
     codes = {method: {attempt.person for attempt in attempts}
              for method, attempts in groups.items()}
@@ -104,6 +129,7 @@ def summarize(stream, *, review=False, french=False):
             f"median {median} (n={len(successful)})"
         )
     if review:
+        results.append(paired_timing(groups, french))
         results.append(review_note(groups, french))
     return results
 

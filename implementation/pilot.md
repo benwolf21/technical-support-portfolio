@@ -74,3 +74,23 @@ Gardons le registre papier pour le prochain service. Lors de l’exercice, une m
 - Mark `yes` only after a correct read-back with no missing or duplicate items. Use `no` for any failure. An assisted success counts toward the median but never toward independent completion.
 - Participant counts are distinct within each method. Attempts are counted separately. The report omits codes and notes. Do not commit completed sheets.
 - Compare like tasks and check that each participant tried both methods. The report cannot establish causation or confirm that every shift completed its reconciliation. A shift lead still owns the rollout decision.
+
+## Did the app actually save time?
+
+Run this [fictional repeat exercise](repeat-example.csv) from the repository root.
+
+```sh
+python3 implementation/scorecard.py implementation/repeat-example.csv
+```
+
+The app median is **6 seconds** and the paper median is **15 seconds**. The fastest person made three app attempts. Counting every attempt gives that person extra weight.
+
+| Person | Paper | App attempts | Median app time minus paper time |
+| --- | --- | --- | --- |
+| A | 4 s | 5, 6, 5 s | +1 s |
+| B | 15 s | 18 s | +3 s |
+| C | 27 s | 30 s | +3 s |
+
+Every person took longer with the app. The median difference is **+3 seconds**. Ask the team to demonstrate the lookup step before promising a time saving.
+
+The paired line uses each person’s median successful time without help for each method. A positive difference means the app took longer. The denominator includes everyone who attempted the task. The report withholds the comparison below two eligible people to avoid presenting one person’s result as a group trend. Even with several pairs, treat the difference as descriptive. Failed and assisted attempts still affect the rollout advice.
