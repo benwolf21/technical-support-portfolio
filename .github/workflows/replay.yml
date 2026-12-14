@@ -1,0 +1,21 @@
+name: Order replay
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  exercise:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: benwolf21/bakery-orders
+          ref: 0b7d74c927c973d51df26e9e605e95bf0518af07
+          path: bakery-orders
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node api/replay.mjs bakery-orders
