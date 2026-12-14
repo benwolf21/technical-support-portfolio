@@ -1,0 +1,7 @@
+participant_code,method,task,seconds_to_correct_routing,missing_items,duplicates,help_requests,pass,anonymous_notes
+P01,app,inscription,26,0,0,0,yes,
+P02,paper,inscription,42,0,0,0,yes,
+P01,paper,inscription,38,0,0,0,yes,
+P02,app,inscription,17,0,0,1,yes,Needed help finding the queue
+P03,app,inscription,,1,0,0,no,Revised text missing
+P03,paper,inscription,31,0,0,0,yes,

@@ -15,7 +15,7 @@ These examples show how to answer both questions with a user walkthrough, a repr
 | Where is the birthday message? | [English and French reply, cause and verification](knowledge-base/cake-ticket.md) · [Issue](https://github.com/benwolf21/bakery-orders/issues/1) · [Fix](https://github.com/benwolf21/bakery-orders/pull/2) |
 | Did a retry create duplicate work? | [Run the HTTP exercise](api/replay.mjs) · [Inspect routing in SQL](sql/routing.sql) · [Interpret the result](troubleshooting/retries.md) |
 | Why won't a PDF open? | [Diagnose a misleading extension](troubleshooting/file-type.md) |
-| How would a shop pilot the app? | [Architecture, rollout, training and acceptance](implementation/pilot.md) · [Blank observation sheet](implementation/observations.csv) |
+| How would a shop pilot the app? | [Architecture, rollout, training and acceptance](implementation/pilot.md) · [Run a fictional pilot and assess the results](implementation/pilot.md#would-you-roll-out-a-faster-workflow-if-one-inscription-went-missing) |
 
 ## Run the retry exercise
 

@@ -18,7 +18,7 @@ The shift lead wants to know whether an updated cake inscription reaches the bak
 
 ## Decision rules
 
-Track independent completion as correct, unassisted read-backs divided by all attempted handoffs. Record the counts alongside the percentage. Track missed changes, duplicate orders and time to first correct handoff separately. No trials have been reported here.
+Track independent completion as correct, unassisted read-backs divided by all attempted handoffs. Record the counts alongside the percentage. Track missed changes, duplicate orders and time to first correct handoff separately. No real trials have been reported here. [Work through a fictional go/no-go decision](pilot.md#would-you-roll-out-a-faster-workflow-if-one-inscription-went-missing).
 
 - **Proceed to a larger supervised trial** after each participating shift has demonstrated an independent handoff and the lead has reconciled every order.
 - **Coach and repeat** if the data is correct but the team needs a prompt to locate it. Send the [bilingual station guide](../knowledge-base/cake-ticket.md).
