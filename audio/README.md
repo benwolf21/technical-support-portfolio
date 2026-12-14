@@ -31,6 +31,24 @@ The December 14, 2026 check used the existing local release binary of Wolf Halo 
 
 The [existing regression thresholds](https://github.com/benwolf21/wolf-halo-rust/blob/0c51078/halo-dsp/tests/matches_the_cpp_engine.rs) require an absolute difference below 0.0001 and sample amplitude within 0.000001 of the ceiling or lower. The script rejects missing cases, nonfinite values and incorrect sample counts. Sample peaks alone do not establish true-peak behavior after encoding.
 
+## Can a short export lose its last note?
+
+**54 of 54 compensated exports passed** on the [tested revision](https://github.com/benwolf21/wolf-halo-rust/commit/666fd99ea4f82f88b97f76f53dda4a14a97a4296). The six C++ comparisons above deliberately keep the processing delay. A user normally exports with that delay removed. These two paths need separate checks.
+
+The [boundary test](edges.py) writes a positive pulse at the very beginning and a negative one at the very end. In stereo, the pulses occupy different channels. Each case renders twice. The control keeps the delay and adds 100 ms of silence to capture the tail. The ordinary export gets no extra silence. The test finds the first pulse in the control, aligns the two files and compares every sample within 0.000001. It also checks the frame count, encoding, channel count and sample rate.
+
+| Sample rate | Delay at 0.5 ms lookahead | At 1.5 ms | At 10 ms |
+| --- | ---: | ---: | ---: |
+| 44.1 kHz | 68 frames | 120 frames | 663 frames |
+| 48 kHz | 72 frames | 128 frames | 720 frames |
+| 96 kHz | 120 frames | 233 frames | 1,416 frames |
+
+Each cell covers mono and stereo at 511, 512 and 513 frames, just before, at and after the renderer’s block boundary. At 96 kHz with 10 ms lookahead, the measured delay exceeds the entire clip. Checking duration alone could miss an export that replaced the ending with silence. [Negative tests](test_edges.py) deliberately shift the audio by one frame, remove the last sample and damage the control.
+
+The table reports measured delays in the default Punchy style. These checks verify trimming against the same engine. They cannot establish how a particular DAW handles plug-in delay compensation.
+
+[Support example in English and French for a rejected recording](invalid-sample.md)
+
 ## Repeat the test
 
 Use Python 3, FFmpeg with FFprobe and a Rust toolchain. From this repository’s root, run the following in a fresh checkout. The first command tests the checker itself without needing Rust or a second repository.
@@ -38,9 +56,10 @@ Use Python 3, FFmpeg with FFprobe and a Rust toolchain. From this repository’s
 ```sh
 python3 -B -m unittest discover -s audio -v
 git clone https://github.com/benwolf21/wolf-halo-rust.git ../wolf-halo-rust
-git -C ../wolf-halo-rust checkout 0c51078
+git -C ../wolf-halo-rust checkout 666fd99ea4f82f88b97f76f53dda4a14a97a4296
 (cd ../wolf-halo-rust && cargo build --release --locked -p halo-render)
 python3 audio/check.py ../wolf-halo-rust
+python3 audio/edges.py ../wolf-halo-rust
 ```
 
 If a case fails, preserve the input, exact settings, first differing frame and channel. Check raw mode and the sample rate before attributing the difference to the limiter. A one-frame offset can make two similar files fail every comparison.
