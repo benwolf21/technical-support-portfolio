@@ -11,5 +11,15 @@ Please pause before creating a replacement. Check the pickup day and order numbe
 3. Check each department’s task list. A single bread line has five pieces. Each section gets one ticket. The order becomes ready only after the third team finishes.
 4. Escalate two IDs for a single token, a missing section or an early ready state. Include times, app version and internal IDs. Omit names, session cookies, contact information and payment details.
 
-**Limit**<br>
-The exercise replays an identical request. Two independently entered orders may have different tokens. A matching total alone cannot establish a duplicate.
+## When both tablets submit before either gets a response
+
+| Two counter sessions submit the same basket | Expected HTTP responses | What to verify in SQL |
+| --- | --- | --- |
+| Shared request token | One 201 and one 200, same order ID | One new order and three tickets |
+| Separate request tokens | Two 201s with different IDs | Two new orders and three tickets per order |
+
+The exercise sends both requests without waiting for the first response. It checks the counts and contents of the tickets regardless of which request arrives first. This covers one server process using one in-memory SQLite database. It does not simulate network loss or multiple server processes.
+
+**Réponse au comptoir**
+
+Avant de ressaisir la commande, vérifiez avec la cuisine la date de retrait et le numéro de commande. Une seule commande peut générer trois bons de préparation. Si vous voyez deux numéros distincts, demandez au responsable de vérifier les deux commandes avant d’en annuler une. Deux commandes peuvent avoir le même montant.
