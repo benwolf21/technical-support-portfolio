@@ -34,3 +34,43 @@ class ScorecardTests(unittest.TestCase):
         for sheet in ["", HEADER, "name,time\n"]:
             with self.assertRaises(ValueError):
                 summarize(io.StringIO(sheet))
+
+    def test_equal_group_sizes_can_hide_missing_participants(self):
+        rows = HEADER + (
+            "guest-one,app,x,20,0,0,0,yes,private\n"
+            "guest-two,paper,x,24,0,0,0,yes,private\n"
+        )
+        report = " ".join(summarize(io.StringIO(rows), review=True))
+        self.assertIn("Both methods 0/2", report)
+        self.assertIn("Complete the missing trials", report)
+        self.assertNotIn("guest", report)
+        self.assertNotIn("private", report)
+
+    def test_french_example_prioritizes_the_missing_item_over_speed(self):
+        with Path(__file__).with_name("example.csv").open() as source:
+            report = " ".join(summarize(source, review=True, french=True))
+        self.assertIn("21,5 s", report)
+        self.assertIn("Deux méthodes 3/3", report)
+        self.assertIn("Suspendre", report)
+        self.assertNotIn("P02", report)
+        self.assertNotIn("Revised", report)
+
+    def test_repeat_attempts_do_not_hide_a_failure_or_missing_method(self):
+        rows = HEADER + "T1,app,x,,0,0,0,no,\nT1,app,x,22,0,0,0,yes,\n"
+        report = summarize(io.StringIO(rows), review=True)[-1]
+        self.assertIn("Both methods 0/1", report)
+        self.assertIn("Pause", report)
+        self.assertIn("Complete the missing trials", report)
+
+    def test_coaching_and_review_remain_separate(self):
+        base = HEADER + "A,paper,x,12,0,0,0,yes,\n"
+        for prompts, advice in [(0, "shift lead"), (1, "Coach")]:
+            rows = base + f"A,app,x,8,0,0,{prompts},yes,\n"
+            result = summarize(io.StringIO(rows), review=True)[-1]
+            self.assertIn(advice, result)
+
+    def test_french_validation_never_echoes_free_text(self):
+        rows = HEADER + "A,app,x,bad,0,0,0,yes,sensitive\n"
+        with self.assertRaisesRegex(ValueError, "ligne 2") as caught:
+            summarize(io.StringIO(rows), french=True)
+        self.assertNotIn("sensitive", str(caught.exception))

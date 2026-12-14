@@ -1,18 +1,49 @@
 """Summarize a supervised handoff exercise without printing participant details."""
+import argparse
+from collections import namedtuple
 import csv
 import math
 import statistics
 import sys
 from pathlib import Path
 
+Attempt = namedtuple("Attempt", "person passed prompts missed duplicates seconds")
+
 FIELDS = ("participant_code,method,task,seconds_to_correct_routing,missing_items,"
           "duplicates,help_requests,pass,anonymous_notes").split(",")
 
 
-def summarize(stream):
+def review_note(groups, french):
+    codes = {method: {attempt.person for attempt in attempts}
+             for method, attempts in groups.items()}
+    app, paper = codes.get("app", set()), codes.get("paper", set())
+    paired = len(app & paper)
+    total = len(app | paper)
+    label = "Deux méthodes" if french else "Both methods"
+    notes = [f"{label} {paired}/{total}."]
+    attempts = [a for group in groups.values() for a in group]
+    failed = any(not a.passed for a in attempts)
+    assisted = any(a.prompts for a in attempts)
+    if failed:
+        notes.append("Suspendre le déploiement et vérifier chaque échec avant de refaire le test."
+                     if french else "Pause rollout and investigate every failure before retesting.")
+    if paired < total:
+        notes.append("Compléter les essais manquants avant de comparer les résultats."
+                     if french else "Complete the missing trials before comparing results.")
+    if assisted:
+        notes.append("Reprendre les étapes difficiles, puis refaire le test sans aide."
+                     if french else "Coach the steps that needed prompts, then repeat without help.")
+    if len(notes) == 1:
+        notes.append("Faire vérifier les commandes par le responsable avant tout élargissement."
+                     if french else "Ask the shift lead to reconcile orders before expanding the trial.")
+    return " ".join(notes)
+
+
+def summarize(stream, *, review=False, french=False):
     table = csv.DictReader(stream, strict=True)
     if table.fieldnames != FIELDS:
-        raise ValueError("Use the column headings from observations.csv")
+        raise ValueError("Utiliser les colonnes du fichier observations.csv" if french else
+                         "Use the column headings from observations.csv")
     groups = {}
     tasks = set()
     for row in table:
@@ -39,35 +70,54 @@ def summarize(stream):
                                             (seconds < 0 or not math.isfinite(seconds))):
                 raise ValueError
         except ValueError:
-            raise ValueError(f"Check line {table.line_num} against the recording rules") from None
+            raise ValueError(f"Vérifier la ligne {table.line_num} selon les consignes de saisie" if french else
+                             f"Check line {table.line_num} against the recording rules") from None
         tasks.add(row["task"].strip().casefold())
         if len(tasks) > 1:
-            raise ValueError(f"Use separate sheets for distinct tasks (line {table.line_num})")
-        groups.setdefault(method, []).append((person, ok, help_count, missed, duplicates, seconds))
+            raise ValueError(f"Utiliser une feuille par tâche (ligne {table.line_num})" if french else
+                             f"Use separate sheets for distinct tasks (line {table.line_num})")
+        groups.setdefault(method, []).append(Attempt(person, ok, help_count, missed, duplicates, seconds))
 
     if not groups:
-        raise ValueError("No attempts recorded")
+        raise ValueError("Aucun essai enregistré" if french else "No attempts recorded")
     results = []
     for method, attempts in sorted(groups.items()):
         people, passed, help_counts, missed, duplicates, _ = zip(*attempts)
-        successful = [a[5] for a in attempts if a[1]]
+        successful = [a.seconds for a in attempts if a.passed]
         independent = sum(ok and help_n == 0 for ok, help_n in zip(passed, help_counts))
         median = f"{statistics.median(successful):g} s" if successful else "unavailable"
         n = len(attempts)
+        if french:
+            name = "Application" if method == "app" else "Papier"
+            time = median.replace(".", ",") if successful else "indisponible"
+            results.append(
+                f"{name} | participants {len(set(people))} | sans aide {independent}/{n} "
+                f"({independent / n:.0%}) | échecs {n - sum(passed)} | aides {sum(help_counts)} | "
+                f"articles manquants {sum(missed)} | doublons {sum(duplicates)} | "
+                f"médiane {time} (n={len(successful)})"
+            )
+            continue
         results.append(
             f"{method} | participants {len(set(people))} | independent {independent}/{n} "
             f"({independent / n:.0%}) | {n - sum(passed)} failed | prompts {sum(help_counts)} | "
             f"{sum(missed)} missing | duplicates {sum(duplicates)} | "
             f"median {median} (n={len(successful)})"
         )
+    if review:
+        results.append(review_note(groups, french))
     return results
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("Usage: python3 implementation/scorecard.py sheet.csv")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("sheet", type=Path)
+    parser.add_argument("--fr", action="store_true", help="Afficher le bilan en français")
+    args = parser.parse_args()
     try:
-        with Path(sys.argv[1]).open(encoding="utf-8-sig", newline="") as stream:
-            print(*summarize(stream), sep="\n")
-    except (csv.Error, ValueError, OSError) as error:
+        with args.sheet.open(encoding="utf-8-sig", newline="") as stream:
+            print(*summarize(stream, review=True, french=args.fr), sep="\n")
+    except (csv.Error, UnicodeError, OSError):
+        sys.exit("Lecture impossible. Vérifier le fichier CSV et son encodage UTF-8." if args.fr
+                 else "Cannot read sheet. Check the CSV file and UTF-8 encoding.")
+    except ValueError as error:
         sys.exit(str(error))
