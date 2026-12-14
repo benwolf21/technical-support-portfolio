@@ -1,4 +1,5 @@
 // Exercise the actual Bakery Orders routes against an isolated in-memory database.
+import { interruptOrder } from './lost-response.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -87,6 +88,28 @@ try {
   assert.equal(new Set([created.body.order.id, ...ids]).size, 3);
   ids.forEach(checkTickets);
   console.log('PASS   Identical baskets, different tokens. Two orders with separate tickets.');
+  // Identical symptoms at the tablet, different states in the bakery database.
+  for (const committed of [false,true]) {
+    const payload = {...draft, client_token:committed ? 'lost-after' : 'lost-before'};
+    const beforeDrop = count();
+    const forward = body => call('orders', staff, body, 201);
+    const observed = await interruptOrder(payload, committed ? forward : null);
+    assert.equal(count(), beforeDrop + Number(committed));
+    if (committed) checkTickets(observed.order.id);
+
+    const recovered = await call('orders', staff, payload, committed ? 200 : 201);
+    assert.equal(recovered.duplicate, committed);
+    const id = recovered.order.id;
+    if (committed) assert.equal(id, observed.order.id);
+    assert.equal(count(), beforeDrop + 1);
+    checkTickets(id);
+    const payments = db.prepare('SELECT amount_cents FROM payments WHERE order_id=?').all(id);
+    assert.ok(recovered.order.total_cents > 0);
+    assert.deepEqual(payments.map(p => p.amount_cents), [recovered.order.total_cents]);
+    console.log('PASS   Connection lost ' + (committed ? 'after commit, retry 200' : 'before forwarding, retry 201') +
+                '. One order, three tickets, one payment record.');
+  }
+
   // Only synthetic data. Undo every change before checking the next fault.
   const diff = db.prepare(await readFile(new URL('../sql/routing-diff.sql',import.meta.url),'utf8'));
   const [id, control] = ids;

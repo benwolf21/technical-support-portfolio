@@ -11,6 +11,21 @@ Please pause before creating a replacement. Check the pickup day and order numbe
 3. Check each department’s task list. A single bread line has five pieces. Each section gets one ticket. The order becomes ready only after the third team finishes.
 4. Escalate two IDs for a single token, a missing section or an early ready state. Include times, app version and internal IDs. Omit names, session cookies, contact information and payment details.
 
+## The tablet never received a receipt
+
+A connection error alone cannot tell the cashier whether the kitchen has the order. In the [replay](../api/replay.mjs), a [local relay](../api/lost-response.mjs) closes the connection at two different points. The simulated tablet gets no HTTP response either time.
+
+| Where the connection closes | Records before retry | Same request and token sent again |
+| --- | --- | --- |
+| Before the relay forwards the request | No order | 201 creates the order |
+| After the server returns 201 to the relay | One order with three tickets | 200 returns the same ID and flags the retry |
+
+Run `node api/replay.mjs` with the [local setup](../README.md#run-the-retry-exercise). Both paths must finish with one new order, three correctly routed tickets and one full-amount payment entry. The exercise uses a fictional paid basket and never contacts a payment processor.
+
+**At the counter** — Keep the original draft or waiting-list entry available. Check the order number and pickup time with the lead before starting another order. A fresh submission can get a new token and create a second order. If the order is still uncertain, hand off the time, the station and any internal order ID to support. Never ask the customer to pay again solely because the tablet lost its connection.
+
+**What the test establishes** — The server handles an unchanged request retried with its original token in one running process. It does not test browser storage, an external charge, a changed basket, or a restart between attempts.
+
 ## When both tablets submit before either gets a response
 
 | Two counter sessions submit the same basket | Expected HTTP responses | What to verify in SQL |
@@ -18,7 +33,7 @@ Please pause before creating a replacement. Check the pickup day and order numbe
 | Shared request token | One 201 and one 200, same order ID | One new order and three tickets |
 | Separate request tokens | Two 201s with different IDs | Two new orders and three tickets per order |
 
-The exercise sends both requests without waiting for the first response. It checks the counts and contents of the tickets regardless of which request arrives first. This covers one server process using one in-memory SQLite database. It does not simulate network loss or multiple server processes.
+The exercise sends both requests without waiting for the first response. It checks the counts and contents of the tickets regardless of which request arrives first. This covers one server process using one in-memory SQLite database. The two-session test keeps both connections open and uses one server process.
 
 **Réponse au comptoir**
 
