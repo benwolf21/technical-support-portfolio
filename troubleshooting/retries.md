@@ -55,3 +55,20 @@ A cake and a tart can trade places without changing the total for either station
 A product can legitimately go to several stations. An `unmapped` line has no active destination in the current catalog. An unexpected item may even belong to another order. Escalate with the internal order ID, line IDs and affected stations. Leave customer details out of the report.
 
 **Limit of the check** — The catalog may have changed since submission. Confirm the original routing rules with the lead before calling a difference a defect. A clean comparison only establishes that the assignments match today’s configuration. It cannot prove that a printer delivered a ticket or that staff saw it.
+
+## One cake on two orders
+
+A shift lead reports an extra cake on order B. The cake on order A looks correct. Can both reports be true?
+
+The [replay](../api/replay.mjs) deliberately links a line from A to a second ticket on B. It uses synthetic orders in memory. This tests the diagnostic query and does not establish that the app creates such links.
+
+| Order checked | Finding | Related order | Meaning |
+| --- | --- | --- | --- |
+| A | `on_other_order` | B | A line owned by A appears on B’s ticket. |
+| B | `unexpected` | A | The extra line belongs to A. |
+
+Match **the same item ID** across both results. Two orders for the same product can be legitimate. If A also shows `missing` for that line, its expected assignment is absent. A missing assignment calls for a different response than an extra copy.
+
+Ask the lead to pause the disputed item and compare both original receipts with the kitchen tickets. Record the two internal order IDs, item ID and station. Avoid canceling either order or changing payment records based on this query alone.
+
+The reverse lookup covers non-canceled tickets on other **open** orders only. If B is ready, collected or canceled, check its history separately. The exercise rolls back each scenario and verifies that both open orders return to their original assignments.

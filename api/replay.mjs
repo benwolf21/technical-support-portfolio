@@ -119,11 +119,11 @@ try {
     JOIN task_items ti ON ti.task_id=t.id JOIN order_items i ON i.id=ti.item_id
     WHERE t.order_id=? AND d.slug=?`);
   const cake = station.get(id,'cakes'), tart = station.get(id,'tarts');
-  function simulate(change, {catalog=false}={}) {
+  function simulate(change, {checkControl=true}={}) {
     db.exec('SAVEPOINT fixture');
     try {
       change();
-      if (!catalog) assert.deepEqual(findings(control),[]);
+      if (checkControl) assert.deepEqual(findings(control),[]);
     } finally {
       db.exec('ROLLBACK TO fixture; RELEASE fixture');
     }
@@ -149,10 +149,29 @@ try {
     db.prepare("UPDATE tasks SET status='canceled' WHERE id=?").run(cake.task);
     assert.deepEqual(findings(id),[['missing',cake.item,'cakes']]);
   });
+  // A line still on its correct ticket can also appear on another open order.
+  const otherCake = station.get(control,'cakes');
+  const trace = key => diff.all(key).map(r=>[r.finding,r.item_id,r.section,r.related_order_id]);
   simulate(()=>{
-    link.run(tart.task,station.get(control,'cakes').item);
-    assert.deepEqual(findings(id),[['unexpected',station.get(control,'cakes').item,'tarts']]);
-  });
+    link.run(tart.task,otherCake.item);
+    assert.deepEqual(findings(control),[['on_other_order',otherCake.item,'tarts']]);
+    assert.deepEqual(trace(control),[['on_other_order',otherCake.item,'tarts',id]]);
+    assert.deepEqual(trace(id),[['unexpected',otherCake.item,'tarts',control]]);
+    db.prepare("UPDATE tasks SET status='canceled' WHERE id=?").run(tart.task);
+    assert.deepEqual(findings(control),[]);
+    assert.deepEqual(trace(id),[['missing',tart.item,'tarts',null]]);
+  },{checkControl:false});
+  simulate(()=>{
+    db.prepare('DELETE FROM task_items WHERE task_id=? AND item_id=?').run(otherCake.task,otherCake.item);
+    link.run(cake.task,otherCake.item);
+    assert.deepEqual(trace(control),[
+      ['missing',otherCake.item,'cakes',null],
+      ['on_other_order',otherCake.item,'cakes',id]
+    ]);
+    db.prepare("UPDATE orders SET status='collected' WHERE id=?").run(id);
+    assert.deepEqual(trace(control),[['missing',otherCake.item,'cakes',null]]);
+    assert.deepEqual(trace(id),[]);
+  },{checkControl:false});
   // Catalog edits affect both orders until the savepoint rolls back.
   simulate(()=>{
     db.prepare('INSERT INTO product_departments(product_id,department_id) VALUES (?,?)')
@@ -160,14 +179,14 @@ try {
     assert.deepEqual(findings(id),[['missing',cake.item,'tarts']]);
     link.run(tart.task,cake.item);
     assert.deepEqual(findings(id),[]);
-  },{catalog:true});
+  },{checkControl:false});
   simulate(()=>{
     db.prepare('DELETE FROM product_departments WHERE product_id=?').run(cake.product_id);
     db.prepare('DELETE FROM task_items WHERE item_id=?').run(cake.item);
     assert.deepEqual(findings(id),[['unmapped',cake.item,null]]);
-  },{catalog:true});
+  },{checkControl:false});
   console.log('PASS   Multiple valid stations accepted. Missing catalog assignment detected.');
-  console.log('PASS   Equal-count swap, canceled ticket and foreign line detected. Control order unchanged.');
+  console.log('PASS   Equal-count swap and canceled ticket detected. Cross-order link traced from either order.');
 } finally {
   server.closeAllConnections();
   await new Promise(done => server.close(done));
