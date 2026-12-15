@@ -25,6 +25,20 @@ python3 -B -m unittest discover -s pagination -v
 
 Closing 41 moved 43 into the second position. The next request skipped two positions, including 43. Both runs sort by ID. Stable sorting alone cannot keep a changing list in place.
 
+## Can the next shift recover just the missing request?
+
+Run `python3 -B pagination/recovery.py` from the repository root. The script replays the local HTTP incident, then gives a simulated receiving desk the four exported IDs. Each receipt means the South team received a request. A receipt says nothing about whether someone has answered it.
+
+| What the receiving desk sees | What happens next |
+| --- | --- |
+| Only 43 is missing and it is still open and unassigned | Restore 43 and check all five receipts. |
+| A teammate already restored 43 | Leave the five receipts alone. |
+| Another team received 43 | Hold for review, even with five receipts. |
+| The request has closed or someone owns it | Check with the current team before acting. |
+| A test deliberately sends the repair to the wrong team | Undo the attempted repair and keep the four original receipts. |
+
+The [receipt query](receipts.sql) checks IDs, teams and copy counts. The [recovery tests](test_recovery.py) also cover a late receipt, a changed roster and unrelated errors. The original export stays available for comparison. Run the test command above to exercise these paths.
+
 ## Decision and recovery
 
 1. **Support** records the export time, filters, page size and request IDs. Preserve the original export. Keep customer content out of the escalation.
@@ -38,4 +52,4 @@ Closing 41 moved 43 into the second position. The next request skipped two posit
 
 ### Engineering boundary
 
-[The replay](replay.py) models one export with a fixed snapshot of IDs. It compares the exported IDs with the same frozen list. The regression tests independently require exactly 41 through 45 in order. A real integration would also need a defined snapshot lifetime, consistent field values if exporting details, and a separate check that the destination accepted each record. This exercise does not contact a customer system.
+[The replay](replay.py) models one export with a fixed snapshot of IDs. It compares the exported IDs with the same frozen list. The regression tests independently require exactly 41 through 45 in order. A real integration would also need a defined snapshot lifetime, consistent field values if exporting details, and a way to obtain independent receipts from the receiving system. The recovery example keeps its fictional roster, ownership and receipts in one local database. It cannot undo a message sent to an external system. This exercise does not contact a customer system.

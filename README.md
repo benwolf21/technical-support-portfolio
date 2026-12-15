@@ -16,7 +16,7 @@ The exercises use fictional data. Support replies are examples. The bakery navig
 
 | Start with a question | Follow the evidence |
 | --- | --- |
-| Why did only four of five requests reach the next shift? | [Try the example](https://benwolf21.github.io/pagination/) · [Replay a changing queue](pagination/) · [Compare the export with SQL](pagination/reconcile.sql) |
+| Why did only four of five requests reach the next shift? | [Try the example](https://benwolf21.github.io/pagination/) · [Replay a changing queue](pagination/) · [Recover just the missing request](pagination/#can-the-next-shift-recover-just-the-missing-request) · [Compare the export with SQL](pagination/reconcile.sql) |
 | Which customer is overdue even though the ticket was updated five minutes ago? | [Reconstruct a support queue from event history](troubleshooting/unanswered.md) · [Review the SQL](sql/unanswered.sql) |
 | The tablet said OK. Why does the baker still see the old message? | [Compare a retry, a saved edit and a conflicting edit](troubleshooting/retries.md#did-the-corrected-inscription-reach-the-baker) |
 | Can a ticket go to the wrong recipient even when the export count matches? | [Try the import](https://benwolf21.github.io/imports/) · [Investigate a swap and update the customer](implementation/ticket-import.md) · [Review the SQL](sql/recipient-review.sql) |

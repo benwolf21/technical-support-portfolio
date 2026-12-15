@@ -11,6 +11,7 @@ jobs:
           persist-credentials: false
       - run: python3 -B -m unittest discover -s pagination -v
       - run: python3 -B pagination/replay.py
+      - run: python3 -B pagination/recovery.py
   scorecard:
     runs-on: ubuntu-latest
     steps:
