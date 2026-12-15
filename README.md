@@ -12,6 +12,7 @@ These examples show how to answer both questions with a user walkthrough, a repr
 
 | Start with a question | Follow the evidence |
 | --- | --- |
+| How did three successful API requests lose a ticket? | [Replay a changing queue](pagination/) · [Compare the export with SQL](pagination/reconcile.sql) |
 | Which customer is overdue even though the ticket was updated five minutes ago? | [Reconstruct a support queue from event history](troubleshooting/unanswered.md) · [Review the SQL](sql/unanswered.sql) |
 | The tablet said OK. Why does the baker still see the old message? | [Compare a retry, a saved edit and a conflicting edit](troubleshooting/retries.md#did-the-corrected-inscription-reach-the-baker) |
 | Can a ticket go to the wrong recipient even when the export count matches? | [Try the import](https://benwolf21.github.io/imports/) · [Investigate a swap and update the customer](implementation/ticket-import.md) · [Review the SQL](sql/recipient-review.sql) |
