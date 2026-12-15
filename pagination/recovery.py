@@ -33,8 +33,12 @@ def discrepancies(db):
 
 def recover(db, ticket):
     """One authorized operator checks a single ticket. Nothing leaves SQLite."""
+    # Exiting a connection context after a failed nested BEGIN would roll back
+    # the caller's work. Enter the context only after acquiring our own write lock.
+    if db.in_transaction:
+        return "finish pending work"
+    db.execute("BEGIN IMMEDIATE")
     with db:
-        db.execute("BEGIN IMMEDIATE")
         # The exercise has a known roster. An incomplete cutoff cannot prove delivery.
         roster = db.execute("SELECT ticket, team FROM cutoff ORDER BY ticket").fetchall()
         if roster != [(i, "South") for i in range(41, 46)]:
@@ -66,3 +70,12 @@ if __name__ == "__main__":
         print("After:", discrepancies(db))
         print("Repeat attempt:", recover(db, 43))
         print("Confirmed receipts:", db.execute("SELECT COUNT(*) FROM receipts").fetchone()[0])
+
+    with closing(destination(trace)) as db:
+        print("Pending assignment example")
+        db.execute("UPDATE current_state SET owner='Ana' WHERE ticket=43")
+        print("Before the agent saves:", recover(db, 43))
+        db.commit()
+        print("After the agent saves:", recover(db, 43))
+        print("Current owner:", db.execute("SELECT owner FROM current_state WHERE ticket=43").fetchone()[0])
+        print("Receipts remain:", db.execute("SELECT COUNT(*) FROM receipts").fetchone()[0])

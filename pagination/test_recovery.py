@@ -1,4 +1,8 @@
 """Check the destination independently of the HTTP response and export counts."""
+from contextlib import closing
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
 import unittest
 
 from recovery import destination, discrepancies, recover
@@ -69,6 +73,52 @@ class RecoveryTests(unittest.TestCase):
         self.db.executescript("DELETE FROM cutoff WHERE ticket=43;")
         self.assertEqual(recover(self.db, 43), "hold for cutoff")
         self.assertEqual(len(self.receipts()), 4)
+
+    def test_pending_assignment_survives_until_the_agent_commits(self):
+        before = self.receipts()
+        self.db.execute("UPDATE current_state SET owner='Ana' WHERE ticket=43")
+        for _ in range(2):
+            self.assertEqual(recover(self.db, 43), "finish pending work")
+            self.assertTrue(self.db.in_transaction)
+            self.assertEqual(self.receipts(), before)
+        self.db.commit()
+        self.assertEqual(self.db.execute(
+            "SELECT owner FROM current_state WHERE ticket=43").fetchone(), ("Ana",))
+        self.assertEqual(recover(self.db, 43), "check current assignment")
+        self.assertEqual(self.receipts(), before)
+
+    def test_caller_can_still_cancel_its_pending_receipt(self):
+        self.db.execute("INSERT INTO receipts VALUES (43,'South')")
+        self.assertEqual(recover(self.db, 43), "finish pending work")
+        self.assertTrue(self.db.in_transaction)
+        self.db.rollback()
+        self.assertEqual(discrepancies(self.db), [(43, "missing", 0)])
+        self.assertEqual(recover(self.db, 43), "restored")
+
+    def test_second_connection_rechecks_committed_state_after_writer_releases_lock(self):
+        # Use two real connections and a zero timeout, without sleeps or thread races.
+        for action, commit, expected, count in [
+            ("UPDATE current_state SET owner='Ana' WHERE ticket=43", True, "check current assignment", 4),
+            ("UPDATE current_state SET owner='Ana' WHERE ticket=43", False, "restored", 5),
+            ("INSERT INTO receipts VALUES (43,'South')", True, "already received", 5),
+        ]:
+            with self.subTest(action=action, commit=commit), TemporaryDirectory() as temp:
+                path = Path(temp) / "training.sqlite"
+                with closing(sqlite3.connect(path)) as agent, closing(sqlite3.connect(path, timeout=0)) as desk:
+                    self.db.backup(agent)
+                    agent.execute("BEGIN IMMEDIATE")
+                    agent.execute(action)
+                    with self.assertRaisesRegex(sqlite3.OperationalError, "locked"):
+                        recover(desk, 43)
+                    self.assertFalse(desk.in_transaction)
+                    self.assertTrue(agent.in_transaction)
+                    if commit:
+                        agent.commit()
+                    else:
+                        agent.rollback()
+                    self.assertEqual(recover(desk, 43), expected)
+                    self.assertEqual(desk.execute("SELECT COUNT(*) FROM receipts").fetchone(), (count,))
+                    self.assertEqual(discrepancies(desk), [] if count == 5 else [(43, "missing", 0)])
 
     def test_failed_destination_check_rolls_back(self):
         before = self.receipts()
