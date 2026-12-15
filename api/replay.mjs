@@ -14,9 +14,9 @@ seedIfEmpty(db, {demoPasswords: true});
 const server = createApp(db);
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 const base = 'http://127.0.0.1:' + server.address().port;
-async function call(path, cookie, data, expected = 200) {
+async function call(path, cookie, data, expected = 200, method = data ? 'POST' : 'GET') {
   const response = await fetch(base + '/api/' + path, {
-    method: data ? 'POST' : 'GET',
+    method,
     headers: {'content-type':'application/json', 'x-bakery':'1', cookie},
     body: JSON.stringify(data)
   });
@@ -109,6 +109,59 @@ try {
     console.log('PASS   Connection lost ' + (committed ? 'after commit, retry 200' : 'before forwarding, retry 201') +
                 '. One order, three tickets, one payment record.');
   }
+
+  // A retry acknowledges the original create. It cannot apply a corrected inscription.
+  const beforeEdit = count();
+  const original = {...draft, client_token:'inscription-5'};
+  const {order: saved} = await call('orders', staff, original, 201);
+  const path = 'orders/' + saved.id;
+  const cakeId = draft.items[0].product_id;
+  const changeMessage = instructions => ({
+    ...original, revision:saved.revision,
+    items:original.items.map(item => item.product_id === cakeId ? {...item, instructions} : item)
+  });
+  const correction = changeMessage('Bonne fête, Léa !');
+  const inscription = current => current.items.find(item => item.product_id === cakeId).instructions;
+  const stationText = () => db.prepare(`SELECT i.instructions FROM tasks t
+    JOIN departments d ON d.id=t.department_id
+    JOIN task_items ti ON ti.task_id=t.id JOIN order_items i ON i.id=ti.item_id
+    WHERE t.order_id=? AND i.order_id=t.order_id AND d.slug='cakes' AND t.status<>'canceled'`)
+    .all(saved.id).map(row => row.instructions);
+
+  const baker = await login('cakes');
+  async function verifyCake(expected) {
+    assert.deepEqual(stationText(), [expected]);
+    const {tasks} = await call('departments/cakes/tasks', baker);
+    const tickets = tasks.filter(task => task.order_id === saved.id && task.status !== 'canceled');
+    assert.equal(tickets.length, 1);
+    assert.deepEqual(tickets[0].items.map(item => item.instructions), [expected]);
+  }
+
+  await verifyCake('Happy Birthday');
+  const replayed = await call('orders', second, correction);
+  assert.equal(replayed.duplicate, true);
+  assert.equal(replayed.order.id, saved.id);
+  assert.equal(replayed.order.revision, saved.revision);
+  assert.equal(inscription(replayed.order), 'Happy Birthday');
+  await verifyCake('Happy Birthday');
+
+  const edit = await call(path, second, correction, 200, 'PUT');
+  assert.equal(edit.changed, true);
+  assert.equal(edit.order.revision, saved.revision + 1);
+  assert.equal(inscription(edit.order), 'Bonne fête, Léa !');
+  await verifyCake('Bonne fête, Léa !');
+
+  // The other tablet still has the original revision. Reload instead of overwriting.
+  await call(path, staff, changeMessage('Happy Birthday, Lee'), 409, 'PUT');
+  const {order: refreshed} = await call(path, staff);
+  assert.equal(refreshed.revision, edit.order.revision);
+  assert.equal(inscription(refreshed), 'Bonne fête, Léa !');
+  await verifyCake('Bonne fête, Léa !');
+  assert.equal(count(), beforeEdit + 1);
+  checkTickets(saved.id);
+  const receipts = db.prepare('SELECT amount_cents FROM payments WHERE order_id=?').all(saved.id);
+  assert.deepEqual(receipts.map(row => row.amount_cents), [saved.total_cents]);
+  console.log('PASS   Duplicate POST kept the original inscription. PUT updated Cakes. Stale PUT returned 409 without overwriting it.');
 
   // Only synthetic data. Undo every change before checking the next fault.
   const diff = db.prepare(await readFile(new URL('../sql/routing-diff.sql',import.meta.url),'utf8'));

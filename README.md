@@ -12,6 +12,7 @@ These examples show how to answer both questions with a user walkthrough, a repr
 
 | Start with a question | Follow the evidence |
 | --- | --- |
+| The tablet said OK. Why does the baker still see the old message? | [Compare a retry, a saved edit and a conflicting edit](troubleshooting/retries.md#did-the-corrected-inscription-reach-the-baker) |
 | Can a ticket go to the wrong recipient even when the export count matches? | [Try the import](https://benwolf21.github.io/imports/) · [Investigate a swap and update the customer](implementation/ticket-import.md) · [Review the SQL](sql/recipient-review.sql) |
 | Where is the birthday message? | [English and French reply, cause and verification](knowledge-base/cake-ticket.md) · [Issue](https://github.com/benwolf21/bakery-orders/issues/1) · [Fix](https://github.com/benwolf21/bakery-orders/pull/2) |
 | Why did Cancel mark an order paid? | [Bilingual reply and reproduction](troubleshooting/cancel-payment.md) · [Check the ledger with SQL](sql/cancel-review.sql) |
