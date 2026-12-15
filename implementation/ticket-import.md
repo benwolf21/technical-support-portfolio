@@ -29,6 +29,12 @@ The query starts from the source tickets so that a missing match stays visible. 
 
 Use account IDs as text. `001` and `1` may refer to different customers. In this exercise North, East and West stand for stable contact IDs. A real review needs an independently confirmed directory. If both files contain the same mistake, this comparison cannot detect it.
 
+## Why did two empty IDs match?
+
+A tab in the account column can look empty in a spreadsheet. SQLite’s default `TRIM` removes ordinary spaces but leaves the tab. When the ticket, directory and proposed import all used that same tab, the old check returned one match and approved a test import.
+
+The [regression test](test_recipient_review.py) now expects zero destinations and `missing_account`. It also covers a nonbreaking space copied into both contact fields. That case still produces one joined row, but `check_directory` blocks the batch. Ask the account owner for the original IDs before retrying. Removing characters from a nonempty ID could route a ticket to a different account.
+
 ## Customer update while the import is on hold
 
 **English**
