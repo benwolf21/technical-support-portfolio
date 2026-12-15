@@ -1,0 +1,6 @@
+ticket,finding,copies,expected_team,expected_copies,unapproved_copies,destinations
+41,received,1,South,1,0,South (1)
+42,received,1,South,1,0,South (1)
+43,missing,0,South,0,0,
+44,duplicate and wrong team,2,South,1,1,North (1) | South (1)
+45,received,1,South,1,0,South (1)

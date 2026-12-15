@@ -27,8 +27,13 @@ def destination(trace):
     return db
 
 
-def discrepancies(db):
+def delivery_audit(db):
+    """Compare every receipt with the cutoff, including repeated wrong routes."""
     return db.execute(COMPARE).fetchall()
+
+
+def discrepancies(db):
+    return [row[:3] for row in delivery_audit(db) if row[1] != "received"]
 
 
 def recover(db, ticket):
