@@ -28,18 +28,22 @@ EVENTS = [
 ]
 
 
+def load_events(db, events):
+    db.execute("""
+        CREATE TABLE events(
+            ticket TEXT NOT NULL,
+            event_id INTEGER NOT NULL,
+            occurred_at INTEGER NOT NULL,
+            kind TEXT NOT NULL CHECK(kind IN ('customer','public_reply','internal','automatic')),
+            PRIMARY KEY(ticket, event_id)
+        )
+    """)
+    db.executemany("INSERT INTO events VALUES (?, ?, ?, ?)", events)
+
+
 def review(events, as_of):
     with closing(sqlite3.connect(":memory:")) as db:
-        db.execute("""
-            CREATE TABLE events(
-                ticket TEXT NOT NULL,
-                event_id INTEGER NOT NULL,
-                occurred_at INTEGER NOT NULL,
-                kind TEXT NOT NULL CHECK(kind IN ('customer','public_reply','internal','automatic')),
-                PRIMARY KEY(ticket, event_id)
-            )
-        """)
-        db.executemany("INSERT INTO events VALUES (?, ?, ?, ?)", events)
+        load_events(db, events)
         db.commit()
         db.execute("PRAGMA query_only = ON")
         return db.execute(QUERY, {"as_of": as_of, "target": 3600, "warning": 900}).fetchall()

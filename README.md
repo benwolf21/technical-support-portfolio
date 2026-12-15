@@ -4,26 +4,31 @@
 
 [![Order replay](https://github.com/benwolf21/technical-support-portfolio/actions/workflows/replay.yml/badge.svg)](https://github.com/benwolf21/technical-support-portfolio/actions/workflows/replay.yml)
 
+[Try a support shift](https://benwolf21.github.io/queue/) · [Essayer en français](https://benwolf21.github.io/queue/#fr) · [Explore the portfolio](https://benwolf21.github.io/#work)
+
+A customer has waited 80 minutes for a reply about a report. You reply and promise an update in 15 minutes. Does the next shift know to follow up?
+
+**Try it in a minute.** Select T-41, simulate a reply and download the shift notes. The customer leaves the waiting list. The promise stays in the notes. [See what happens when the update arrives late](troubleshooting/unanswered.md#did-we-keep-our-promise).
+
+The exercises use fictional data. Support replies are examples. The bakery navigation issue came from a review of the public demo. Codex assisted with investigation, code, testing and writing.
+
 [QA report](qa.md) · [Onboarding and handoff](implementation/handoff.md) · [SQL routing check](sql/routing-diff.sql) · [Support desk](https://benwolf21.github.io/counter/)
-
-A baker opens the Cakes screen and sees the product catalog. Has the order disappeared? A counter employee retries an order after losing the connection. Should the kitchen make two cakes?
-
-These examples show how to answer both questions with a user walkthrough, a reproducible test and a database check. The cases use fictional data. The routing defect came from an actual review of the public demo. The training scenarios and replies are illustrative. Codex assisted with investigation, code, testing and writing.
 
 | Start with a question | Follow the evidence |
 | --- | --- |
-| How did three successful API requests lose a ticket? | [Replay a changing queue](pagination/) · [Compare the export with SQL](pagination/reconcile.sql) |
+| Why did only four of five requests reach the next shift? | [Try the example](https://benwolf21.github.io/pagination/) · [Replay a changing queue](pagination/) · [Compare the export with SQL](pagination/reconcile.sql) |
 | Which customer is overdue even though the ticket was updated five minutes ago? | [Reconstruct a support queue from event history](troubleshooting/unanswered.md) · [Review the SQL](sql/unanswered.sql) |
 | The tablet said OK. Why does the baker still see the old message? | [Compare a retry, a saved edit and a conflicting edit](troubleshooting/retries.md#did-the-corrected-inscription-reach-the-baker) |
 | Can a ticket go to the wrong recipient even when the export count matches? | [Try the import](https://benwolf21.github.io/imports/) · [Investigate a swap and update the customer](implementation/ticket-import.md) · [Review the SQL](sql/recipient-review.sql) |
 | Where is the birthday message? | [English and French reply, cause and verification](knowledge-base/cake-ticket.md) · [Issue](https://github.com/benwolf21/bakery-orders/issues/1) · [Fix](https://github.com/benwolf21/bakery-orders/pull/2) |
-| Why did Cancel mark an order paid? | [Bilingual reply and reproduction](troubleshooting/cancel-payment.md) · [Check the ledger with SQL](sql/cancel-review.sql) |
+| Why did Cancel mark an order paid? | [Compare both versions](https://benwolf21.github.io/payment/) · [Bilingual reply and reproduction](troubleshooting/cancel-payment.md) · [Check the ledger with SQL](sql/cancel-review.sql) |
 | Did a retry create duplicate work? | [Triage four cases](https://benwolf21.github.io/counter/) · [Run the HTTP exercise](api/replay.mjs) · [Inspect routing in SQL](sql/routing.sql) · [Interpret the result](troubleshooting/retries.md) |
 | Can the right number of tickets hide a routing error? | [Reproduce a swap](troubleshooting/retries.md#when-the-totals-match) · [Compare individual items](sql/routing-diff.sql) |
 | Can a cake appear on a second order while the original ticket looks right? | [Trace the same line from both orders](troubleshooting/retries.md#one-cake-on-two-orders) |
+| Why did two saved shifts have no total? | [Repair a practice rate](https://benwolf21.github.io/shifts/) · [Compare the Mac tests](https://github.com/benwolf21/work-hours/pull/4) |
 | Why won't a PDF open? | [Diagnose a misleading extension](troubleshooting/file-type.md) |
 | Did the app save time if everyone was slower? | [Inspect the repeated attempts and compare each person’s times](implementation/pilot.md#did-the-app-actually-save-time) |
-| Can activity grow while fewer people use the product? | [Review two weeks of adoption and plan a customer follow-up](adoption/) · [Check the cohort SQL](adoption/summary.sql) |
+| Can activity grow while fewer people use the product? | [Try the team review](https://benwolf21.github.io/adoption/) · [Review two weeks of adoption and plan a customer follow-up](adoption/) · [Check the cohort SQL](adoption/summary.sql) |
 | How would a shop pilot the app? | [Make a rollout decision](https://benwolf21.github.io/pilot/) · [Architecture, rollout, training and acceptance](implementation/pilot.md) · [Run a fictional pilot and assess the results](implementation/pilot.md#would-you-roll-out-a-faster-workflow-if-one-inscription-went-missing) · [Guide en français](implementation/pilote-fr.md) |
 
 ## What if the tablet never gets a receipt?

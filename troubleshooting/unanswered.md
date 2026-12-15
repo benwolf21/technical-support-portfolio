@@ -39,3 +39,35 @@ python3 -B -m unittest discover -s implementation -p test_queue_review.py
 The [SQL query](../sql/unanswered.sql) filters out future events before it orders each ticket’s history. It finds the last public reply and counts customer messages after it. The earliest unanswered message sets the deadline. The fixture uses integer UTC seconds and an event ID that orders ties within a ticket. For a different system, confirm the source provides that ordering before relying on it.
 
 The test replays all 256 possible four-event sequences in Python and compares them against SQL with the input rows reversed. Separate cases check the exact deadline, the warning boundary, duplicate event IDs and unknown event types. The database runs in memory and uses no customer message content.
+
+## Did we keep our promise?
+
+[Try the queue](https://benwolf21.github.io/queue/) · [Essayer en français](https://benwolf21.github.io/queue/#fr)
+
+Choose T-41 and simulate a reply. The waiting count drops from four to three, but support still owes this customer an update by 10:15 UTC. Download the shift notes and look for T-41 under follow-up.
+
+The [separate training replay](../implementation/promises.py) continues the story beyond the browser exercise. An internal note at 10:08 helps the team. The customer still needs a public update.
+
+| Time in UTC | What the next agent knows |
+| --- | --- |
+| 10:00 | The first reply promises an update by 10:15. |
+| 10:15 | The update is due now. |
+| 10:16 | The update is overdue. Check the latest conversation before replying. |
+| 10:17 | The customer receives the update two minutes late. Keep the delay in the review and avoid a duplicate reply. |
+
+**Shift note at 10:16** — T-41 is waiting for news about an export. Check the export history and send an update now, even if the report is still running. Do not start a second export.
+
+**Note de relève à 10 h 16** — Le client du ticket T-41 attend des nouvelles de son export. Vérifiez l’historique et répondez maintenant, même si le rapport est encore en cours de préparation. Ne relancez pas l’export.
+
+### Check the timeline
+
+From the repository root, run these commands with Python 3 and SQLite.
+
+```sh
+python3 -B implementation/promises.py
+python3 -B -m unittest discover -s implementation -p test_promises.py
+```
+
+The [read-only query](../sql/promises.sql) uses one deadline per originating public reply. Each update must be explicitly linked to that promise on the same ticket. The first qualifying update determines whether it was on time. A later conversation on another topic cannot close a promise just because it shares a ticket number.
+
+This exercise assumes complete event history and links recorded when the update is sent. It does not infer promises from message text or prove the export finished. The [tests](../implementation/test_promises.py) compare 512 combinations of event types and links with a separate Python calculation and check ties, repeated updates, missing links and future events.
