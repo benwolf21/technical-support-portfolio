@@ -8,6 +8,35 @@ HEADER = Path(__file__).with_name("observations.csv").read_text().strip() + "\n"
 
 
 class ScorecardTests(unittest.TestCase):
+    def test_accent_encoding_cannot_turn_one_person_into_a_comparison_group(self):
+        rows = HEADER + "".join(
+            f"{code},{method},révision,{seconds},0,0,0,yes,\n"
+            for code in ("É01", "E\u030101")
+            for method, seconds in (("app", 12), ("paper", 30))
+        )
+        app, paper, timing, review = summarize(io.StringIO(rows), review=True)
+        for line in (app, paper):
+            self.assertIn("participants 1 | independent 2/2", line)
+        self.assertIn("1/1 | too few people to compare", timing)
+        self.assertIn("Both methods 1/1", review)
+
+    def test_task_accents_can_be_entered_as_combining_marks(self):
+        rows = HEADER + (
+            "A,app,RÉVISION,12,0,0,0,yes,\n"
+            "A,paper,re\u0301vision,30,0,0,0,yes,\n"
+        )
+        report = summarize(io.StringIO(rows), review=True, french=True)
+        self.assertIn("Deux méthodes 1/1", report[-1])
+        with self.assertRaisesRegex(ValueError, "distinct tasks"):
+            summarize(io.StringIO(rows.replace("re\u0301vision", "revision")))
+
+    def test_distinct_codes_keep_case_accents_width_and_leading_zeros(self):
+        rows = HEADER + "".join(
+            f"{code},app,x,12,0,0,0,yes,\n"
+            for code in ("É01", "é01", "E01", "Ｅ01", "01", "1")
+        )
+        self.assertIn("participants 6", summarize(io.StringIO(rows))[0])
+
     def test_repeat_attempts_and_failed_handoffs(self):
         rows = HEADER + (
             'A,app,change,12,0,0,0,yes,"private, note"\n'

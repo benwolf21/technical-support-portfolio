@@ -17,6 +17,8 @@ Gardez le registre papier comme référence. Utilisez une commande fictive et de
 
 Utilisez une feuille par tâche et par série d’essais. Enregistrez une ligne par tentative, même en cas d’échec. Conservez les en-têtes du modèle et exportez un CSV en UTF-8. Par défaut, les colonnes sont séparées par des virgules.
 
+Conservez les majuscules, les accents et les zéros initiaux des codes. Dans les codes et les libellés de tâche, un accent encodé séparément de sa lettre donne le même résultat qu’une lettre préaccentuée. Les codes `É01`, `E01` et `é01` désignent trois personnes différentes.
+
 | Colonne | Consigne |
 | --- | --- |
 | `participant_code` | Réutilisez le même code anonyme pour les deux méthodes. |
