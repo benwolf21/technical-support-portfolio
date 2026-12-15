@@ -19,11 +19,12 @@ def review(staged, *, tickets=TICKETS, directory=DIRECTORY):
         db.executemany('INSERT INTO directory VALUES (?, ?)', directory)
         db.executemany('INSERT INTO staged_contacts VALUES (?, ?)', staged)
         db.commit()
+        db.create_function('has_id', 1, lambda value: bool(value.strip()))
         db.execute('PRAGMA query_only = ON')
         rows = db.execute(QUERY).fetchall()
         export_count = db.execute("""
             SELECT COUNT(*) FROM tickets t JOIN staged_contacts s ON t.account = s.account
-            WHERE TRIM(t.account) <> ''
+            WHERE has_id(t.account)
         """).fetchone()[0]
         if len(rows) != len(tickets) or sum(row[1] for row in rows) != export_count:
             raise ValueError('Reconciliation totals disagree. Hold the batch.')

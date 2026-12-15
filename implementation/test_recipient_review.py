@@ -42,3 +42,21 @@ class RecipientReviewTests(unittest.TestCase):
         self.assertEqual(review([('001', ' ')])[0], ('A', 1, 'missing_contact'))
         self.assertEqual(review(DIRECTORY, directory=[])[0], ('A', 1, 'check_directory'))
         self.assertEqual(review([('', 'North')], tickets=[('A', '')]), [('A', 0, 'missing_account')])
+
+    def test_blank_identifiers_cannot_approve_each_other(self):
+        for blank in ['\t', '\r\n', '\u00a0', ' \u202f\t', '\u3000']:
+            with self.subTest(blank=repr(blank)):
+                accounts = [(blank, 'North')]
+                rows = review(accounts, tickets=[('A', blank)], directory=accounts)
+                self.assertEqual(rows, [('A', 0, 'missing_account')])
+                self.assertEqual(decision(rows), 'HOLD')
+
+                contacts = [('001', blank)]
+                rows = review(contacts, tickets=[('A', '001')], directory=contacts)
+                self.assertEqual(rows, [('A', 1, 'check_directory')])
+                self.assertEqual(decision(rows), 'HOLD')
+                self.assertEqual(review(contacts)[0], ('A', 1, 'missing_contact'))
+
+    def test_do_not_silently_rewrite_nonempty_ids(self):
+        self.assertEqual(review([('001\t', 'North')])[0], ('A', 0, 'missing'))
+        self.assertEqual(review([('001', '\u00a0North')])[0], ('A', 1, 'wrong_recipient'))
