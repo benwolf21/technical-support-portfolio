@@ -39,6 +39,25 @@ Run `python3 -B pagination/recovery.py` from the repository root. The script rep
 
 The [receipt query](receipts.sql) checks IDs, teams and copy counts. The [recovery tests](test_recovery.py) also cover a late receipt, a changed roster and unrelated errors. The original export stays available for comparison. Run the test command above to exercise these paths.
 
+## What if a teammate is already taking request 43?
+
+Ana selects request 43 just as the next shift tries to restore it. Her assignment is still being saved. If the recovery tool forgets that change, two people could start helping the same customer.
+
+**Pause the retry.** Let Ana finish, then check the owner and receipts again. If Ana took the request, confirm the handoff with her. If she canceled and the request is still open, unassigned and missing, restore it once.
+
+**En français** · Attendez la fin de l’enregistrement, puis vérifiez qui traite la demande nº 43 et si l’équipe l’a reçue. Si Ana s’en occupe, confirmez la prise en charge avec elle. Si elle a annulé, vérifiez que la demande est encore ouverte, sans responsable et toujours absente avant de la transmettre une seule fois.
+
+Run `python3 -B pagination/recovery.py` to compare two outcomes for the same missing request. The first run ends with five receipts. In the second, Ana keeps the assignment and the count stays at four. The missing receipt still needs investigation.
+
+<details>
+<summary>Why the first retry used to erase the assignment</summary>
+
+On a shared SQLite connection, recovery tried to start a second transaction. That failed, and leaving the connection context rolled back the assignment already in progress. A second attempt then saw an unassigned ticket. Recovery now returns `finish pending work` before entering that context. The original caller can still commit or cancel.
+
+The [two-connection test](test_recovery.py) also holds a write lock on a temporary database. The other connection uses a zero timeout so it fails immediately while the lock is held. After release, the test calls recovery again and checks three possible outcomes. A saved assignment blocks delivery, a canceled assignment permits it, and a late receipt prevents a duplicate.
+
+</details>
+
 ## Decision and recovery
 
 1. **Support** records the export time, filters, page size and request IDs. Preserve the original export. Keep customer content out of the escalation.
