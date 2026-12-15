@@ -55,6 +55,12 @@ Dans cet exemple, les trois personnes ont essayé les deux méthodes. Sur papier
 
 Si le bilan affiche « Deux méthodes 1/3 », une seule personne sur trois a essayé les deux méthodes. Complétez les essais avant de comparer les groupes. Les médianes comprennent toujours toutes les tentatives réussies de chaque méthode. Le responsable doit encore vérifier chaque commande avant d’autoriser une extension de l’essai.
 
+### Pourquoi le bilan indique-t-il plus de 99 % ?
+
+Avec 199 réussites sans aide sur 200 essais, l’arrondi donnait auparavant 100 %. Le bilan affiche maintenant `199/200 (>99%)`. Vérifiez le nombre d’échecs avant de poursuivre. Un seul article manquant suffit pour suspendre le déploiement. À l’inverse, une réussite sur 200 donne `1/200 (<1%)`.
+
+Saisissez les secondes en chiffres, par exemple `0,5` avec le fichier à points-virgules et `--decimal-comma`, ou `0.5` avec le fichier à virgules. Évitez les signes, les séparateurs de milliers et les exposants. Si une personne gagne 0,1 seconde et qu’une autre perd 0,1 seconde, l’écart médian est exactement nul.
+
 ## Les essais répétés peuvent fausser la comparaison
 
 Lancez `python3 implementation/scorecard.py --fr implementation/repeat-example.csv` à la racine du dépôt. Dans cet [exemple fictif](repeat-example.csv), la personne la plus rapide a fait trois essais avec l’application. La médiane des essais est de 6 secondes avec l’application et de 15 secondes sur papier. Pourtant, chaque personne a mis plus de temps avec l’application.

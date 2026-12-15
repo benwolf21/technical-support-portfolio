@@ -87,6 +87,12 @@ The input flag applies to the whole file. Use UTF-8, the template headers and un
 - Participant counts are distinct within each method. Attempts are counted separately. The report omits codes and notes. Do not commit completed sheets.
 - Compare like tasks and check that each participant tried both methods. The report cannot establish causation or confirm that every shift completed its reconciliation. A shift lead still owns the rollout decision.
 
+### Can one failed handoff disappear in the percentage?
+
+With 199 independent successes in 200 attempts, rounding to whole percentages used to give `100%`. The scorecard now shows `199/200 (>99%)`. Check the failure count before rolling out. One missing item still means the team should pause. Similarly, one success in 200 appears as `1/200 (<1%)`.
+
+Enter seconds as plain digits with an optional fraction, such as `0.5`. Use `0,5` with the semicolon template and `--decimal-comma`. Leave out signs, thousands separators and exponents. The [regression cases](test_scorecard.py) check both formats. If one person saves 0.1 seconds and the other takes 0.1 seconds longer, the paired median is exactly zero.
+
 ## Did the app actually save time?
 
 Run this [fictional repeat exercise](repeat-example.csv) from the repository root.
