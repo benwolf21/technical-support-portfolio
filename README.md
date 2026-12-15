@@ -23,6 +23,7 @@ These examples show how to answer both questions with a user walkthrough, a repr
 | Can a cake appear on a second order while the original ticket looks right? | [Trace the same line from both orders](troubleshooting/retries.md#one-cake-on-two-orders) |
 | Why won't a PDF open? | [Diagnose a misleading extension](troubleshooting/file-type.md) |
 | Did the app save time if everyone was slower? | [Inspect the repeated attempts and compare each person’s times](implementation/pilot.md#did-the-app-actually-save-time) |
+| Can activity grow while fewer people use the product? | [Review two weeks of adoption and plan a customer follow-up](adoption/) · [Check the cohort SQL](adoption/summary.sql) |
 | How would a shop pilot the app? | [Make a rollout decision](https://benwolf21.github.io/pilot/) · [Architecture, rollout, training and acceptance](implementation/pilot.md) · [Run a fictional pilot and assess the results](implementation/pilot.md#would-you-roll-out-a-faster-workflow-if-one-inscription-went-missing) · [Guide en français](implementation/pilote-fr.md) |
 
 ## What if the tablet never gets a receipt?

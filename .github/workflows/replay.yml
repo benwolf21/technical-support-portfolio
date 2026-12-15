@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: python3 -B -m unittest discover -s adoption -v
       - run: python3 -B -m unittest discover -s implementation -v
       - run: python3 -B implementation/scorecard.py implementation/example.csv
       - run: python3 -B implementation/scorecard.py --fr implementation/example.csv
