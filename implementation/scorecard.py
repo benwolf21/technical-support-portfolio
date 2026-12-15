@@ -2,7 +2,7 @@
 import argparse
 from collections import namedtuple
 import csv
-import math
+from decimal import Decimal, localcontext
 import re
 import statistics
 import sys
@@ -12,6 +12,22 @@ Attempt = namedtuple("Attempt", "person passed prompts missed duplicates seconds
 
 FIELDS = ("participant_code,method,task,seconds_to_correct_routing,missing_items,"
           "duplicates,help_requests,pass,anonymous_notes").split(",")
+
+
+def duration(value):
+    if not value:
+        return "0"
+    text = format(value, "f")
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+def completion_rate(successes, attempts):
+    # Only actual endpoints should appear as 0% or 100%.
+    if 0 < successes * 100 < attempts:
+        return "<1%"
+    if 0 < (attempts - successes) * 100 < attempts:
+        return ">99%"
+    return f"{successes / attempts:.0%}"
 
 
 def paired_timing(groups, french):
@@ -33,7 +49,8 @@ def paired_timing(groups, french):
         return f"{label} {count} | {reason}"
 
     differences = [statistics.median(app[p]) - statistics.median(paper[p]) for p in paired]
-    delta = f"{statistics.median(differences):+g}"
+    middle = statistics.median(differences)
+    delta = ("+" if middle > 0 else "") + duration(middle)
     if french:
         return f"{label} {count} | écart médian (application − papier) {delta.replace('.', ',')} s"
     return f"{label} {count} | median difference (app − paper) {delta} s"
@@ -75,6 +92,7 @@ def summarize(stream, *, review=False, french=False, decimal_comma=False):
                          "Use the column headings from observations.csv")
     groups = {}
     tasks = set()
+    whole = fraction = 0
     for row in table:
         try:
             if None in row or None in row.values():
@@ -86,21 +104,25 @@ def summarize(stream, *, review=False, french=False, decimal_comma=False):
                 raise ValueError
             if passed not in ("yes", "no"):
                 raise ValueError
-            missed, duplicates, help_count = (int(row[k]) for k in
-                                              ("missing_items", "duplicates", "help_requests"))
-            if min(missed, duplicates, help_count) < 0:
+            counts = [row[key].strip() for key in ("missing_items", "duplicates", "help_requests")]
+            if not all(re.fullmatch(r"[0-9]+", count) for count in counts):
                 raise ValueError
+            missed, duplicates, help_count = map(int, counts)
             ok = passed == "yes"
             if ok and (missed or duplicates):
                 raise ValueError
             raw = row["seconds_to_correct_routing"].strip()
-            if decimal_comma and raw:
-                if not re.fullmatch(r"[0-9]+(?:,[0-9]+)?", raw):
+            seconds = None
+            if raw:
+                pattern = r"[0-9]+(?:,[0-9]+)?" if decimal_comma else r"[0-9]+(?:[.][0-9]+)?"
+                if not re.fullmatch(pattern, raw):
                     raise ValueError
                 raw = raw.replace(",", ".")
-            seconds = float(raw) if raw else None
-            if (seconds is None and ok) or (seconds is not None and
-                                            (seconds < 0 or not math.isfinite(seconds))):
+                integer, _, digits = raw.partition(".")
+                whole = max(whole, len(integer))
+                fraction = max(fraction, len(digits))
+                seconds = Decimal(raw)
+            elif ok:
                 raise ValueError
         except ValueError:
             raise ValueError(f"Vérifier la ligne {table.line_num} selon les consignes de saisie" if french else
@@ -113,26 +135,33 @@ def summarize(stream, *, review=False, french=False, decimal_comma=False):
 
     if not groups:
         raise ValueError("Aucun essai enregistré" if french else "No attempts recorded")
+    # Allow for a carry and two successive midpoint calculations on paired times.
+    with localcontext() as context:
+        context.prec = max(context.prec, whole + fraction + 4)
+        return report(groups, review, french)
+
+
+def report(groups, review, french):
     results = []
     for method, attempts in sorted(groups.items()):
         people, passed, help_counts, missed, duplicates, _ = zip(*attempts)
         successful = [a.seconds for a in attempts if a.passed]
         independent = sum(ok and help_n == 0 for ok, help_n in zip(passed, help_counts))
-        median = f"{statistics.median(successful):g} s" if successful else "unavailable"
+        median = f"{duration(statistics.median(successful))} s" if successful else "unavailable"
         n = len(attempts)
         if french:
             name = "Application" if method == "app" else "Papier"
             time = median.replace(".", ",") if successful else "indisponible"
             results.append(
                 f"{name} | participants {len(set(people))} | sans aide {independent}/{n} "
-                f"({independent / n:.0%}) | échecs {n - sum(passed)} | aides {sum(help_counts)} | "
+                f"({completion_rate(independent, n)}) | échecs {n - sum(passed)} | aides {sum(help_counts)} | "
                 f"articles manquants {sum(missed)} | doublons {sum(duplicates)} | "
                 f"médiane {time} (n={len(successful)})"
             )
             continue
         results.append(
             f"{method} | participants {len(set(people))} | independent {independent}/{n} "
-            f"({independent / n:.0%}) | {n - sum(passed)} failed | prompts {sum(help_counts)} | "
+            f"({completion_rate(independent, n)}) | {n - sum(passed)} failed | prompts {sum(help_counts)} | "
             f"{sum(missed)} missing | duplicates {sum(duplicates)} | "
             f"median {median} (n={len(successful)})"
         )

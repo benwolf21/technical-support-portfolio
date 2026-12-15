@@ -115,3 +115,38 @@ class ScorecardTests(unittest.TestCase):
         report = summarize(io.StringIO(HEADER + "A,app,x,15,0,0,0,yes,\n"), review=True)
         self.assertIn("0/1", report[-2])
         self.assertIn("too few", report[-2])
+
+
+class ReportPrecisionTests(unittest.TestCase):
+    def test_opposite_tenths_cancel_in_both_languages(self):
+        rows = ['A,paper,x,10.1,0,0,0,yes,', 'A,app,x,10.2,0,0,0,yes,',
+                'B,paper,x,10.3,0,0,0,yes,', 'B,app,x,10.2,0,0,0,yes,']
+        source = HEADER + '\n'.join(rows)
+        for comma in (False, True):
+            text = source.replace(',', ';').replace('.', ',') if comma else source
+            for french in (False, True):
+                with self.subTest(comma=comma, french=french):
+                    report = summarize(io.StringIO(text), review=True, french=french, decimal_comma=comma)
+                    self.assertTrue(report[-2].endswith(') 0 s'), report[-2])
+                    self.assertIn('10,2 s' if french else '10.2 s', report[1])
+
+    def test_no_perfect_score_with_one_failure_or_zero_with_one_success(self):
+        good = 'A,app,x,12,0,0,0,yes,\n'
+        bad = 'B,app,x,,1,0,0,no,\n'
+        for french in (False, True):
+            for n in (200, 2001):
+                for count in (1, n - 1):
+                    text = HEADER + good * count + bad * (n - count)
+                    report = summarize(io.StringIO(text), review=True, french=french)
+                    self.assertIn(f'{count}/{n}', report[0])
+                    self.assertIn('(<1%)' if count == 1 else '(>99%)', report[0])
+                    self.assertIn('Suspendre' if french else 'Pause', report[-1])
+
+    def test_unambiguous_seconds_and_counts_only(self):
+        for fields in ['1_000,0', '1e3,0', '22,1_0', '01.0,+1', '-1e-500,0']:
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, 'line 2'):
+                summarize(io.StringIO(HEADER + f'A,app,x,{fields},0,0,no,private'))
+
+    def test_even_median_preserves_small_time_difference(self):
+        rows = 'A,app,x,12.000001,0,0,0,yes,\nB,app,x,12.000002,0,0,0,yes,'
+        self.assertIn('median 12.0000015 s', summarize(io.StringIO(HEADER + rows))[0])
