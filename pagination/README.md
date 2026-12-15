@@ -39,6 +39,21 @@ Run `python3 -B pagination/recovery.py` from the repository root. The script rep
 
 The [receipt query](receipts.sql) checks IDs, teams and copy counts. The [recovery tests](test_recovery.py) also cover a late receipt, a changed roster and unrelated errors. The original export stays available for comparison. Run the test command above to exercise these paths.
 
+## Five receipts, one missing request
+
+[Open the shift report](example-handoff.csv). In this variation a second copy of 44 reaches North. The total is now five, exactly what the team expected. South still has no receipt for 43.
+
+| Request | South | North | Next step |
+| --- | --- | --- | --- |
+| 43 | 0 | 0 | Check who owns the missing request. |
+| 44 | 1 | 1 | Ask both leads to confirm who has it and prevent duplicate replies. |
+
+**Shift note** · Hold the resend. South received 44 and North also has a copy. Confirm who is handling 44, investigate the extra delivery, then check 43 again before restoring anything. Receipts alone cannot show who opened a request.
+
+**Note de relève** · Suspendez le renvoi. Les équipes Sud et Nord ont toutes deux reçu la demande nº 44. Confirmez qui la traite et vérifiez pourquoi les deux équipes l’ont reçue. Vérifiez ensuite la situation de la demande nº 43 avant tout nouvel envoi.
+
+Run `python3 -B pagination/handoff.py` to print the CSV. The [query](receipts.sql) counts copies sent to the approved team separately from all other copies. Two copies to South alone are a duplicate. One to each team is also a routing error. An unknown ticket has no approved team. The [tests](test_handoff.py) compare every sequence of zero through four receipts across three teams. All examples use fictional data.
+
 ## What if a teammate is already taking request 43?
 
 Ana selects request 43 just as the next shift tries to restore it. Her assignment is still being saved. If the recovery tool forgets that change, two people could start helping the same customer.
