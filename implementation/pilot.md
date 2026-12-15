@@ -82,6 +82,7 @@ The input flag applies to the whole file. Use UTF-8, the template headers and un
 ### Recording rules
 
 - Use one copy of the [blank sheet](observations.csv) per task and trial round. Record one row per attempt, including failures. Reuse an anonymous code for repeat attempts. Keep names and order details out of the sheet.
+- Keep code capitalization, accents and leading zeros consistent. The scorecard treats a letter and its combining accent as equivalent to the same precomposed letter in codes and task names. Codes `É01`, `E01` and `é01` identify three different people.
 - Enter `paper` or `app`, the task name and elapsed seconds. Leave the duration blank if routing never finished. Use whole counts of zero or more for missing items, duplicates and prompts.
 - Mark `yes` only after a correct read-back with no missing or duplicate items. Use `no` for any failure. An assisted success counts toward the median but never toward independent completion.
 - Participant counts are distinct within each method. Attempts are counted separately. The report omits codes and notes. Do not commit completed sheets.

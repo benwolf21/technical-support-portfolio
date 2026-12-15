@@ -6,6 +6,7 @@ from decimal import Decimal, localcontext
 import re
 import statistics
 import sys
+import unicodedata
 from pathlib import Path
 
 Attempt = namedtuple("Attempt", "person passed prompts missed duplicates seconds")
@@ -97,7 +98,9 @@ def summarize(stream, *, review=False, french=False, decimal_comma=False):
         try:
             if None in row or None in row.values():
                 raise ValueError
-            person = row["participant_code"].strip()
+            # A spreadsheet may store É as E plus a combining accent.
+            # Preserve case, width and leading zeros in participant codes.
+            person = unicodedata.normalize("NFC", row["participant_code"].strip())
             method = row["method"].strip().lower()
             passed = row["pass"].strip().lower()
             if not person or not row["task"].strip() or method not in ("app", "paper"):
@@ -127,7 +130,7 @@ def summarize(stream, *, review=False, french=False, decimal_comma=False):
         except ValueError:
             raise ValueError(f"Vérifier la ligne {table.line_num} selon les consignes de saisie" if french else
                              f"Check line {table.line_num} against the recording rules") from None
-        tasks.add(row["task"].strip().casefold())
+        tasks.add(unicodedata.normalize("NFC", row["task"].strip().casefold()))
         if len(tasks) > 1:
             raise ValueError(f"Utiliser une feuille par tâche (ligne {table.line_num})" if french else
                              f"Use separate sheets for distinct tasks (line {table.line_num})")
