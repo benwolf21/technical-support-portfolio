@@ -11,6 +11,29 @@ Please pause before creating a replacement. Check the pickup day and order numbe
 3. Check each department’s task list. A single bread line has five pieces. Each section gets one ticket. The order becomes ready only after the third team finishes.
 4. Escalate two IDs for a single token, a missing section or an early ready state. Include times, app version and internal IDs. Omit names, session cookies, contact information and payment details.
 
+## Did the corrected inscription reach the baker?
+
+**Counter report** — “I changed the message and sent it again. The tablet said OK. Why does the baker still see the old version?”
+
+A successful retry can return the original order. In this [two-tablet exercise](../api/replay.mjs), the second tablet sends a new inscription with the original creation token. The saved order and the Cakes ticket both still say *Happy Birthday*.
+
+| Action | API response | Cakes ticket |
+| --- | --- | --- |
+| Create the order | 201, new ID | Happy Birthday |
+| Repeat the creation request with the same token and a corrected message | 200, `duplicate: true`, unchanged revision | Happy Birthday |
+| Edit the existing order with its current revision | 200, `changed: true`, revision increases by one | Bonne fête, Léa ! |
+| Try to save a different message from the first tablet using the older revision | 409, edit rejected | Bonne fête, Léa ! |
+
+The test reads the kitchen queue through the baker’s account and checks the underlying ticket links in SQLite after each attempted correction. It reloads the order after the conflict and verifies that one order, three tickets and one payment remain. These are observations from the local demo with fictional records.
+
+**Reply to the counter**
+
+Please hold the lettering and open the original order. If the wording is wrong, edit that order and ask the baker to read it back. If someone else saved a change, reload and compare both versions with the customer before editing again. Please don’t create another order.
+
+**Réponse au comptoir**
+
+Attendez avant d’écrire sur le gâteau. Ouvrez la commande d’origine et corrigez le message si nécessaire. Demandez ensuite au pâtissier de vous relire le texte. Si une autre personne a modifié la commande, rechargez-la et vérifiez les deux versions avec le client avant toute nouvelle modification. Ne créez pas de deuxième commande.
+
 ## The tablet never received a receipt
 
 A connection error alone cannot tell the cashier whether the kitchen has the order. In the [replay](../api/replay.mjs), a [local relay](../api/lost-response.mjs) closes the connection at two different points. The simulated tablet gets no HTTP response either time.
